@@ -1,3 +1,5 @@
+import type { Currency } from "./currency";
+
 export const CATEGORIES = ["Food", "Transportation", "Entertainment", "Shopping", "Bills", "Other"] as const;
 
 export type Category = (typeof CATEGORIES)[number];
@@ -11,6 +13,24 @@ export interface Expense {
   category: Category;
   description: string;
   createdAt: string;
+}
+
+/** What is saved: the amount exactly as entered, plus the currency it was entered in. */
+export interface StoredExpense extends Expense {
+  currency: Currency;
+}
+
+/**
+ * What the screens use. `amountCents` is in the currency chosen at the top of the page when that was
+ * possible (`inDisplayCurrency`); otherwise it is the amount as entered. The original is always kept.
+ */
+export interface DisplayExpense extends Expense {
+  /** The currency the expense was entered in. */
+  currency: Currency;
+  /** The amount as entered, in `currency`. Never changed by conversion. */
+  originalCents: number;
+  /** False only when no exchange rates are available and the expense is in another currency. */
+  inDisplayCurrency: boolean;
 }
 
 /** Raw form values: everything is a string until validated. */

@@ -1,6 +1,6 @@
 /**
- * The currency is a DISPLAY choice: amounts are stored as plain cents with no currency attached, and
- * switching currency changes only the symbol shown. Nothing is converted.
+ * The three currencies the app knows. Every expense is saved with the currency it was entered in;
+ * the choice at the top of the page is the currency amounts are SHOWN in (converted, see lib/rates.ts).
  */
 export const CURRENCIES = ["ILS", "USD", "EUR"] as const;
 

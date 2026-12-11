@@ -1,7 +1,12 @@
-import { isCategory, type Expense } from "./types";
+import { isCategory, type Expense, type StoredExpense } from "./types";
 import { parseISODate } from "./format";
+import { isCurrency } from "./currency";
 
-export const STORAGE_KEY = "expense-tracker:v1";
+/** v2: every expense carries the currency it was entered in. */
+export const STORAGE_KEY = "expense-tracker:v2";
+
+/** Older saves without a currency. They are demo data and are removed, not converted. */
+export const LEGACY_STORAGE_KEYS = ["expense-tracker:v1"];
 
 /** Keeps only well-formed records, so one damaged entry cannot break the app. */
 export function sanitizeExpenses(raw: unknown): Expense[] {
@@ -33,13 +38,43 @@ export function sanitizeExpenses(raw: unknown): Expense[] {
   return out;
 }
 
-export function loadExpenses(): Expense[] {
-  const text = window.localStorage.getItem(STORAGE_KEY);
-  if (!text) return [];
-  return sanitizeExpenses(JSON.parse(text));
+/** Like sanitizeExpenses, but also requires a known currency on every record. */
+export function sanitizeStoredExpenses(raw: unknown): StoredExpense[] {
+  if (!Array.isArray(raw)) return [];
+  const good = new Map(sanitizeExpenses(raw).map((e) => [e.id, e]));
+  const out: StoredExpense[] = [];
+  for (const item of raw) {
+    const e = item as Record<string, unknown> | null;
+    if (!e || typeof e !== "object" || typeof e.id !== "string") continue;
+    const base = good.get(e.id);
+    if (base && isCurrency(e.currency)) out.push({ ...base, currency: e.currency });
+  }
+  return out;
 }
 
-export function saveExpenses(expenses: Expense[]): void {
+export interface LoadResult {
+  expenses: StoredExpense[];
+  /** True when old saved data (from before currencies were stored) was found and removed. */
+  removedOldData: boolean;
+}
+
+/**
+ * Reads saved expenses. Old saves without currencies are deleted once; the caller shows one message about it.
+ * Throws when storage cannot be read at all.
+ */
+export function loadExpenses(): LoadResult {
+  let removedOldData = false;
+  for (const key of LEGACY_STORAGE_KEYS) {
+    if (window.localStorage.getItem(key) !== null) {
+      window.localStorage.removeItem(key);
+      removedOldData = true;
+    }
+  }
+  const text = window.localStorage.getItem(STORAGE_KEY);
+  return { expenses: text ? sanitizeStoredExpenses(JSON.parse(text)) : [], removedOldData };
+}
+
+export function saveExpenses(expenses: StoredExpense[]): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
 }
 

@@ -91,8 +91,13 @@ Start with an empty app (see "Where your data is kept" to reset it).
     apostrophe so a spreadsheet cannot run it as a formula.
 
  g2) Currency
-    The box in the top bar offers shekel, dollar and euro. It changes only the
-    symbol shown everywhere; amounts are NOT converted. It is remembered.
+    Every expense has its own currency (shekel, dollar or euro), chosen in the
+    add/edit form. The box in the top bar ("Show amounts in") converts all
+    amounts, totals and charts to that currency at the day's exchange rate from
+    Frankfurter; the rate date is shown under the menu. Converted values are
+    never saved, so switching back gives the original numbers. If the rates
+    cannot be loaded, the last known rates are used with a message; with no
+    rates at all, amounts are shown as entered and left out of totals.
 
  g3) Cloud page (menu "Cloud") - a DEMO: nothing leaves this computer
     Export tab:  choose a report (Full data, Tax report, Monthly summary,

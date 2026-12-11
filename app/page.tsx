@@ -11,14 +11,15 @@ import { Card, LoadingState } from "@/components/ui";
 import { sortExpenses } from "@/lib/filter";
 
 export default function DashboardPage() {
-  const { expenses, loaded } = useExpenses();
+  // `expenses`: counted in the chosen currency (totals, charts). `allExpenses`: every expense, for the list.
+  const { expenses, allExpenses, loaded } = useExpenses();
   const { openAdd } = useExpenseActions();
   const now = useMemo(() => new Date(), []);
-  const recent = useMemo(() => sortExpenses(expenses, "newest").slice(0, 5), [expenses]);
+  const recent = useMemo(() => sortExpenses(allExpenses, "newest").slice(0, 5), [allExpenses]);
 
   if (!loaded) return <LoadingState />;
 
-  if (expenses.length === 0) {
+  if (allExpenses.length === 0) {
     return (
       <div className="mx-auto max-w-md rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
         <h1 className="text-xl font-semibold">Welcome to Expense Tracker</h1>

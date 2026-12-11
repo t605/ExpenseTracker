@@ -52,6 +52,7 @@ export function Header() {
           <CurrencySelect />
           <button
             type="button"
+            data-testid="add-expense"
             onClick={openAdd}
             className="whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
           >

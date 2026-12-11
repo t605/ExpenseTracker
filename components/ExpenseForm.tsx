@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { CATEGORIES, type Expense, type ExpenseFormValues } from "@/lib/types";
+import { CATEGORIES, type DisplayExpense, type ExpenseFormValues } from "@/lib/types";
 import { centsToInputValue, todayISO } from "@/lib/format";
-import { CURRENCY_INFO } from "@/lib/currency";
+import { CURRENCIES, CURRENCY_INFO, isCurrency, type Currency } from "@/lib/currency";
 import { useCurrency } from "./CurrencyProvider";
-import { MAX_DESCRIPTION, validateExpense, type FormErrors, type ValidExpense } from "@/lib/validation";
+import type { ExpenseInput } from "./ExpensesProvider";
+import { MAX_DESCRIPTION, validateExpense, type FormErrors } from "@/lib/validation";
 
 interface ExpenseFormProps {
-  initial?: Expense;
-  onSubmit: (value: ValidExpense) => void;
+  /** When editing: the expense, whose original amount and currency are shown (never a converted one). */
+  initial?: DisplayExpense;
+  onSubmit: (value: ExpenseInput) => void;
   onCancel: () => void;
 }
 
@@ -17,10 +19,12 @@ const inputClass =
   "mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
 
 export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
-  const { currency } = useCurrency();
+  const { currency: displayCurrency } = useCurrency();
+  // A new expense starts in the currency shown at the top; an edited one keeps its own.
+  const [currency, setCurrency] = useState<Currency>(() => initial?.currency ?? displayCurrency);
   const [values, setValues] = useState<ExpenseFormValues>(() => ({
     date: initial?.date ?? todayISO(),
-    amount: initial ? centsToInputValue(initial.amountCents) : "",
+    amount: initial ? centsToInputValue(initial.originalCents) : "",
     category: initial?.category ?? "",
     description: initial?.description ?? "",
   }));
@@ -38,7 +42,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
       setErrors(result.errors);
       return;
     }
-    onSubmit(result.value);
+    onSubmit({ ...result.value, currency });
   }
 
   function field(key: keyof ExpenseFormValues) {
@@ -58,7 +62,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4" data-testid="expense-form">
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="date" className="block text-sm font-medium text-slate-700">
@@ -66,6 +70,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
           </label>
           <input
             id="date"
+            data-testid="expense-date"
             type="date"
             value={values.date}
             onChange={(e) => set("date", e.target.value)}
@@ -77,15 +82,34 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
           <label htmlFor="amount" className="block text-sm font-medium text-slate-700">
             Amount ({CURRENCY_INFO[currency].symbol})
           </label>
-          <input
-            id="amount"
-            type="text"
-            inputMode="decimal"
-            placeholder="0.00"
-            value={values.amount}
-            onChange={(e) => set("amount", e.target.value)}
-            {...field("amount")}
-          />
+          <div className="flex gap-2">
+            <input
+              id="amount"
+              data-testid="expense-amount-input"
+              type="text"
+              inputMode="decimal"
+              placeholder="0.00"
+              value={values.amount}
+              onChange={(e) => set("amount", e.target.value)}
+              {...field("amount")}
+            />
+            <select
+              id="expense-currency"
+              aria-label="Currency of this expense"
+              data-testid="expense-currency"
+              value={currency}
+              onChange={(e) => {
+                if (isCurrency(e.target.value)) setCurrency(e.target.value);
+              }}
+              className={`${inputClass} w-24 flex-none border-slate-300`}
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {CURRENCY_INFO[c].symbol} {c}
+                </option>
+              ))}
+            </select>
+          </div>
           {error("amount")}
         </div>
       </div>
@@ -96,6 +120,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
         </label>
         <select
           id="category"
+          data-testid="expense-category"
           value={values.category}
           onChange={(e) => set("category", e.target.value)}
           {...field("category")}
@@ -116,6 +141,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
         </label>
         <input
           id="description"
+          data-testid="expense-description"
           type="text"
           maxLength={MAX_DESCRIPTION + 20}
           placeholder="e.g. Lunch with Dana"
@@ -129,6 +155,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
       <div className="flex justify-end gap-2 pt-2">
         <button
           type="button"
+          data-testid="expense-form-cancel"
           onClick={onCancel}
           className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
@@ -136,6 +163,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
         </button>
         <button
           type="submit"
+          data-testid="expense-form-submit"
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
         >
           {initial ? "Save changes" : "Add expense"}

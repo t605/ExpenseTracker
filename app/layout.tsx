@@ -7,6 +7,7 @@ import { CloudProvider } from "@/components/cloud/CloudProvider";
 import { ExpenseActionsProvider } from "@/components/ExpenseActions";
 import { Header } from "@/components/Header";
 import { StorageBanner } from "@/components/StorageBanner";
+import { RatesBar } from "@/components/RatesBar";
 
 export const metadata: Metadata = {
   title: "Expense Tracker",
@@ -17,19 +18,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <ExpensesProvider>
-          <CurrencyProvider>
+        <CurrencyProvider>
+          <ExpensesProvider>
             <ToastProvider>
               <CloudProvider>
                 <ExpenseActionsProvider>
                   <Header />
                   <StorageBanner />
+                  <RatesBar />
                   <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">{children}</main>
                 </ExpenseActionsProvider>
               </CloudProvider>
             </ToastProvider>
-          </CurrencyProvider>
-        </ExpensesProvider>
+          </ExpensesProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

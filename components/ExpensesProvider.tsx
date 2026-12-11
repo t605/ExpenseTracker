@@ -1,33 +1,55 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Expense } from "@/lib/types";
+import type { DisplayExpense, StoredExpense } from "@/lib/types";
 import type { ValidExpense } from "@/lib/validation";
+import type { Currency } from "@/lib/currency";
 import { loadExpenses, newId, saveExpenses } from "@/lib/storage";
+import { toDisplayExpenses } from "@/lib/display";
+import { useCurrency } from "./CurrencyProvider";
+
+/** A checked form value plus the currency it was entered in. */
+export type ExpenseInput = ValidExpense & { currency: Currency };
 
 interface ExpensesContextValue {
-  expenses: Expense[];
+  /**
+   * Expenses that can be counted in the chosen currency (converted where needed).
+   * Use these for totals, charts and reports.
+   */
+  expenses: DisplayExpense[];
+  /** Every expense, for lists. Some may still be in their own currency when no rates are available. */
+  allExpenses: DisplayExpense[];
+  /** How many expenses are left out of totals because they could not be converted. */
+  notConvertedCount: number;
   /** False until localStorage has been read in the browser. */
   loaded: boolean;
   /** Set when localStorage could not be read or written. */
   storageError: string | null;
-  addExpense: (value: ValidExpense) => void;
-  updateExpense: (id: string, value: ValidExpense) => void;
+  /** True when old data (saved before currencies were stored) was removed on this start. */
+  oldDataRemoved: boolean;
+  dismissOldDataNotice: () => void;
+  addExpense: (value: ExpenseInput) => void;
+  updateExpense: (id: string, value: ExpenseInput) => void;
   deleteExpense: (id: string) => void;
 }
 
 const ExpensesContext = createContext<ExpensesContextValue | null>(null);
 
 export function ExpensesProvider({ children }: { children: React.ReactNode }) {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const { currency, rates } = useCurrency();
+  // The saved records: amounts exactly as entered. Conversion never writes into these.
+  const [records, setRecords] = useState<StoredExpense[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [oldDataRemoved, setOldDataRemoved] = useState(false);
   // Never write back before the first read, or we would wipe saved data with [].
   const readOk = useRef(false);
 
   useEffect(() => {
     try {
-      setExpenses(loadExpenses());
+      const result = loadExpenses();
+      setRecords(result.expenses);
+      setOldDataRemoved(result.removedOldData);
       readOk.current = true;
     } catch {
       setStorageError("Your saved expenses could not be read. New expenses will not be saved until this is fixed.");
@@ -38,29 +60,55 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!loaded || !readOk.current) return;
     try {
-      saveExpenses(expenses);
+      saveExpenses(records);
       setStorageError(null);
     } catch {
       setStorageError("Could not save to this browser (storage may be full or blocked).");
     }
-  }, [expenses, loaded]);
+  }, [records, loaded]);
 
-  const addExpense = useCallback((value: ValidExpense) => {
-    const expense: Expense = { ...value, id: newId(), createdAt: new Date().toISOString() };
-    setExpenses((prev) => [expense, ...prev]);
+  const addExpense = useCallback((value: ExpenseInput) => {
+    const expense: StoredExpense = { ...value, id: newId(), createdAt: new Date().toISOString() };
+    setRecords((prev) => [expense, ...prev]);
   }, []);
 
-  const updateExpense = useCallback((id: string, value: ValidExpense) => {
-    setExpenses((prev) => prev.map((e) => (e.id === id ? { ...e, ...value } : e)));
+  const updateExpense = useCallback((id: string, value: ExpenseInput) => {
+    setRecords((prev) => prev.map((e) => (e.id === id ? { ...e, ...value } : e)));
   }, []);
 
   const deleteExpense = useCallback((id: string) => {
-    setExpenses((prev) => prev.filter((e) => e.id !== id));
+    setRecords((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
+  const dismissOldDataNotice = useCallback(() => setOldDataRemoved(false), []);
+
+  const allExpenses = useMemo(() => toDisplayExpenses(records, currency, rates), [records, currency, rates]);
+  const expenses = useMemo(() => allExpenses.filter((e) => e.inDisplayCurrency), [allExpenses]);
+
   const value = useMemo(
-    () => ({ expenses, loaded, storageError, addExpense, updateExpense, deleteExpense }),
-    [expenses, loaded, storageError, addExpense, updateExpense, deleteExpense],
+    () => ({
+      expenses,
+      allExpenses,
+      notConvertedCount: allExpenses.length - expenses.length,
+      loaded,
+      storageError,
+      oldDataRemoved,
+      dismissOldDataNotice,
+      addExpense,
+      updateExpense,
+      deleteExpense,
+    }),
+    [
+      expenses,
+      allExpenses,
+      loaded,
+      storageError,
+      oldDataRemoved,
+      dismissOldDataNotice,
+      addExpense,
+      updateExpense,
+      deleteExpense,
+    ],
   );
 
   return <ExpensesContext.Provider value={value}>{children}</ExpensesContext.Provider>;
