@@ -15,8 +15,10 @@ interface ExpenseFormProps {
   onCancel: () => void;
 }
 
-const inputClass =
-  "mt-1 block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+/** Look shared by every field; the width is added per field (a full-width class here would beat w-28 on the currency box). */
+const baseClass =
+  "block rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+const inputClass = `mt-1 w-full ${baseClass}`;
 
 export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
   const { currency: displayCurrency } = useCurrency();
@@ -45,11 +47,12 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
     onSubmit({ ...result.value, currency });
   }
 
-  function field(key: keyof ExpenseFormValues) {
+  /** `layout` replaces the default full width, e.g. for the amount box that shares its row with the currency. */
+  function field(key: keyof ExpenseFormValues, layout?: string) {
     return {
       "aria-invalid": errors[key] ? true : undefined,
       "aria-describedby": errors[key] ? `${key}-error` : undefined,
-      className: `${inputClass} ${errors[key] ? "border-red-400" : "border-slate-300"}`,
+      className: `${layout ? `${baseClass} ${layout}` : inputClass} ${errors[key] ? "border-red-400" : "border-slate-300"}`,
     } as const;
   }
 
@@ -63,8 +66,43 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4" data-testid="expense-form">
-      <div className="grid grid-cols-2 gap-3">
-        <div>
+      <div>
+        <label htmlFor="amount" className="block text-sm font-medium text-slate-700">
+          Amount ({CURRENCY_INFO[currency].symbol})
+        </label>
+        <div className="mt-1 flex gap-2">
+          <input
+            id="amount"
+            data-testid="expense-amount-input"
+            type="text"
+            inputMode="decimal"
+            placeholder="0.00"
+            value={values.amount}
+            onChange={(e) => set("amount", e.target.value)}
+            {...field("amount", "min-w-0 flex-1 text-base")}
+          />
+          <select
+            id="expense-currency"
+            aria-label="Currency of this expense"
+            data-testid="expense-currency"
+            value={currency}
+            onChange={(e) => {
+              if (isCurrency(e.target.value)) setCurrency(e.target.value);
+            }}
+            className={`${baseClass} w-28 flex-none border-slate-300`}
+          >
+            {CURRENCIES.map((c) => (
+              <option key={c} value={c}>
+                {CURRENCY_INFO[c].symbol} {c}
+              </option>
+            ))}
+          </select>
+        </div>
+        {error("amount")}
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="min-w-0">
           <label htmlFor="date" className="block text-sm font-medium text-slate-700">
             Date
           </label>
@@ -78,61 +116,26 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
           />
           {error("date")}
         </div>
-        <div>
-          <label htmlFor="amount" className="block text-sm font-medium text-slate-700">
-            Amount ({CURRENCY_INFO[currency].symbol})
+        <div className="min-w-0">
+          <label htmlFor="category" className="block text-sm font-medium text-slate-700">
+            Category
           </label>
-          <div className="flex gap-2">
-            <input
-              id="amount"
-              data-testid="expense-amount-input"
-              type="text"
-              inputMode="decimal"
-              placeholder="0.00"
-              value={values.amount}
-              onChange={(e) => set("amount", e.target.value)}
-              {...field("amount")}
-            />
-            <select
-              id="expense-currency"
-              aria-label="Currency of this expense"
-              data-testid="expense-currency"
-              value={currency}
-              onChange={(e) => {
-                if (isCurrency(e.target.value)) setCurrency(e.target.value);
-              }}
-              className={`${inputClass} w-24 flex-none border-slate-300`}
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c} value={c}>
-                  {CURRENCY_INFO[c].symbol} {c}
-                </option>
-              ))}
-            </select>
-          </div>
-          {error("amount")}
+          <select
+            id="category"
+            data-testid="expense-category"
+            value={values.category}
+            onChange={(e) => set("category", e.target.value)}
+            {...field("category")}
+          >
+            <option value="">Choose a category...</option>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          {error("category")}
         </div>
-      </div>
-
-      <div>
-        <label htmlFor="category" className="block text-sm font-medium text-slate-700">
-          Category
-        </label>
-        <select
-          id="category"
-          data-testid="expense-category"
-          value={values.category}
-          onChange={(e) => set("category", e.target.value)}
-          {...field("category")}
-        >
-          <option value="">Choose a category...</option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        {error("category")}
       </div>
 
       <div>
