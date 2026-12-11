@@ -66,9 +66,11 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
 - **JSON backup (stage 4a, 2026-12-11).** `lib/backup.ts`: file `{ app: "expense-tracker", version: 1, exportedAt,
   expenses: StoredExpense[] }`, every saved record as entered (not filtered, not converted). Import checks the whole file
   first (same limits as the form and `firestore.rules`, unknown fields refused, 5 MB / 10,000 records) and adds nothing
-  if any record is wrong; records whose id is already saved are skipped. Cloud import writes in Firestore batches
-  (`saveExpenseDocs`). Test ids: `export-json`, `import-json`, `import-json-input`, `import-json-confirm`,
-  `import-json-cancel`, `import-json-summary`, `import-json-error`, `import-json-close`.
+  if any record is wrong. Owner's rule (2026-12-11): a backup can be imported only once; if any of its ids is already
+  saved, the whole file is refused with "already imported". Cloud import writes in Firestore batches (`saveExpenseDocs`).
+  Test ids: `export-json`, `import-json`, `import-json-input`, `import-json-confirm`,
+  `import-json-cancel`, `import-json-summary`, `import-json-error`, `import-json-already`,
+  `import-json-close`.
 
 ## Files
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.

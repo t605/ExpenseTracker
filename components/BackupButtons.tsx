@@ -9,7 +9,7 @@ import { todayISO } from "@/lib/format";
 import type { StoredExpense } from "@/lib/types";
 
 type ImportDialog =
-  { kind: "confirm"; fresh: StoredExpense[]; alreadyThere: number } | { kind: "error"; message: string } | null;
+  { kind: "confirm"; fresh: StoredExpense[] } | { kind: "already" } | { kind: "error"; message: string } | null;
 
 const plural = (n: number) => `${n} expense${n === 1 ? "" : "s"}`;
 
@@ -57,8 +57,10 @@ export function BackupButtons() {
       setDialog({ kind: "error", message: result.error });
       return;
     }
+    // The owner's rule: a backup file can be imported only once. If any expense from the file is already in
+    // the list, the file counts as imported (or as a copy of this list) and is refused with a clear message.
     const { fresh, alreadyThere } = splitNew(result.expenses, savedExpenses);
-    setDialog({ kind: "confirm", fresh, alreadyThere });
+    setDialog(alreadyThere > 0 ? { kind: "already" } : { kind: "confirm", fresh });
   }
 
   async function confirmImport(fresh: StoredExpense[]) {
@@ -126,18 +128,29 @@ export function BackupButtons() {
         </Modal>
       )}
 
+      {dialog?.kind === "already" && (
+        <Modal title="Already imported" onClose={close}>
+          <p data-testid="import-json-already" role="alert" className="text-sm text-soft">
+            This backup has already been imported. A backup file can be imported only once.
+          </p>
+          <p className="mt-2 text-sm text-muted">Your saved expenses were not changed.</p>
+          <div className="mt-5 flex justify-end">
+            <button
+              type="button"
+              data-testid="import-json-close"
+              onClick={close}
+              className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-soft hover:bg-sunken"
+            >
+              Close
+            </button>
+          </div>
+        </Modal>
+      )}
+
       {dialog?.kind === "confirm" && (
-        <Modal
-          title={dialog.fresh.length > 0 ? `Import ${plural(dialog.fresh.length)}?` : "Nothing new to import"}
-          onClose={close}
-        >
+        <Modal title={`Import ${plural(dialog.fresh.length)}?`} onClose={close}>
           <p data-testid="import-json-summary" className="text-sm text-soft">
-            {dialog.fresh.length > 0
-              ? `${plural(dialog.fresh.length)} from the file will be added to your list.`
-              : "Every expense in this file is already in your list."}
-            {dialog.alreadyThere > 0 && dialog.fresh.length > 0
-              ? ` ${plural(dialog.alreadyThere)} already in your list will be skipped.`
-              : ""}
+            {plural(dialog.fresh.length)} from the file will be added to your list.
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <button
@@ -147,19 +160,17 @@ export function BackupButtons() {
               disabled={busy}
               className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-soft hover:bg-sunken disabled:opacity-50"
             >
-              {dialog.fresh.length > 0 ? "Cancel" : "Close"}
+              Cancel
             </button>
-            {dialog.fresh.length > 0 && (
-              <button
-                type="button"
-                data-testid="import-json-confirm"
-                onClick={() => confirmImport(dialog.fresh)}
-                disabled={busy}
-                className="rounded-lg bg-gradient-to-r from-accent-strong to-violet-strong px-4 py-2 text-sm font-semibold text-white hover:from-accent-deep disabled:opacity-60"
-              >
-                {busy ? "Importing…" : "Import"}
-              </button>
-            )}
+            <button
+              type="button"
+              data-testid="import-json-confirm"
+              onClick={() => confirmImport(dialog.fresh)}
+              disabled={busy}
+              className="rounded-lg bg-gradient-to-r from-accent-strong to-violet-strong px-4 py-2 text-sm font-semibold text-white hover:from-accent-deep disabled:opacity-60"
+            >
+              {busy ? "Importing…" : "Import"}
+            </button>
           </div>
         </Modal>
       )}

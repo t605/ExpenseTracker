@@ -26,7 +26,7 @@ exchange rates are kept in the browser. The rate request sends nothing about you
 - **Expenses**: add, edit, delete; search; filter by category and dates; sort; export the visible rows to CSV.
 - **Backup (JSON)**: on the Expenses page, Export JSON saves every expense exactly as entered (amount and currency);
   Import JSON adds the expenses from such a file. A damaged or foreign file is refused as a whole with a clear message,
-  and expenses that are already in the list are skipped, so importing the same backup twice adds nothing.
+  and a backup can be imported only once: if its expenses are already in the list, the app says so and adds nothing.
 - **Currency**: each expense is saved in the currency you enter it in (shekel, dollar or euro). The choice at the
   top shows every amount in one currency, converted at the day's rate from [Frankfurter](https://frankfurter.dev)
   (downloaded at most once a day and kept in the browser). The rate date is shown under the header. Converted
