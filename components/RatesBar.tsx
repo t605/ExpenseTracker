@@ -1,6 +1,7 @@
 "use client";
 
-import { CURRENCY_INFO } from "@/lib/currency";
+import { CURRENCIES, CURRENCY_INFO } from "@/lib/currency";
+import { rateBetween } from "@/lib/rates";
 import { formatDate } from "@/lib/format";
 import { useCurrency } from "./CurrencyProvider";
 import { useExpenses } from "./ExpensesProvider";
@@ -55,6 +56,13 @@ export function RatesBar() {
         Exchange rates of {rates ? formatDate(rates.date) : ""} (Frankfurter). Amounts are shown in{" "}
         {CURRENCY_INFO[currency].symbol} {currency}.
       </span>
+      {rates && (
+        <span data-testid="rates-values" className="block">
+          {CURRENCIES.filter((c) => c !== currency)
+            .map((c) => `1 ${c} = ${rateBetween(c, currency, rates).toFixed(4)} ${currency}`)
+            .join(" · ")}
+        </span>
+      )}
       {ratesStatus === "old" && (
         <div
           role="alert"

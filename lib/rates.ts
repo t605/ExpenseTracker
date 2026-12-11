@@ -113,3 +113,8 @@ export async function fetchRates(fetchImpl: typeof fetch = fetch): Promise<Rates
   if (!rates) throw new Error("The exchange-rate service sent no usable rates.");
   return rates;
 }
+
+/** How many units of `to` one unit of `from` buys with these rates (both go through EUR, like convertCents). */
+export function rateBetween(from: Currency, to: Currency, rates: Rates): number {
+  return from === to ? 1 : rates.perEuro[to] / rates.perEuro[from];
+}
