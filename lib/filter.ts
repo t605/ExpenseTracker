@@ -7,7 +7,7 @@ export function hasActiveFilters(f: ExpenseFilters): boolean {
 }
 
 /** Dates are YYYY-MM-DD, so plain string comparison is correct. */
-export function filterExpenses(expenses: Expense[], f: ExpenseFilters): Expense[] {
+export function filterExpenses<T extends Expense>(expenses: T[], f: ExpenseFilters): T[] {
   const term = f.search.trim().toLowerCase();
   return expenses.filter((e) => {
     if (f.category !== "All" && e.category !== f.category) return false;
@@ -18,7 +18,7 @@ export function filterExpenses(expenses: Expense[], f: ExpenseFilters): Expense[
   });
 }
 
-export function sortExpenses(expenses: Expense[], sort: SortKey): Expense[] {
+export function sortExpenses<T extends Expense>(expenses: T[], sort: SortKey): T[] {
   const copy = [...expenses];
   const byNewest = (a: Expense, b: Expense) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt);
   switch (sort) {

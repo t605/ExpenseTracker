@@ -8,8 +8,9 @@ export function CurrencySelect() {
 
   return (
     <select
-      aria-label="Currency (changes the symbol only, amounts are not converted)"
-      title="Currency symbol. Amounts are not converted."
+      aria-label="Show amounts in"
+      title="Show all amounts in this currency, converted at the day's exchange rate."
+      data-testid="currency-select"
       value={currency}
       onChange={(e) => {
         if (isCurrency(e.target.value)) setCurrency(e.target.value);

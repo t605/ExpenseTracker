@@ -11,13 +11,18 @@ Built with Next.js 14 (App Router), TypeScript and Tailwind CSS as a project for
 ## Your data stays with you
 
 There is no server and no account. Your expenses are saved in your own browser (`localStorage`) and never
-leave your device. Clearing your browser data erases them, so export a CSV now and then.
+leave your device. The only request the app makes is for the day's exchange rates, which sends nothing about you. Clearing your browser data erases them, so export a CSV now and then.
 
 ## What it does
 
 - **Dashboard**: totals, this month versus last month, spending by category, the last six months.
 - **Expenses**: add, edit, delete; search; filter by category and dates; sort; export the visible rows to CSV.
-- **Currency**: show amounts in shekel, dollar or euro. This changes the symbol only; nothing is converted.
+- **Currency**: each expense is saved in the currency you enter it in (shekel, dollar or euro). The choice at the
+  top shows every amount in one currency, converted at the day's rate from [Frankfurter](https://frankfurter.dev)
+  (downloaded at most once a day and kept in the browser). The rate date is shown under the header. Converted
+  amounts are never saved, so switching back and forth always returns the amounts you entered. If the rates
+  cannot be downloaded, the last ones are used; with none at all, amounts stay in their own currency and those
+  in another currency are left out of totals.
 - **Export & Share (a demo)**: report templates (Tax report, Monthly summary, Category analysis, Full data),
   schedules, history with file fingerprints, and share links with QR codes.
 

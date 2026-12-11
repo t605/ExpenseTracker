@@ -15,7 +15,7 @@ import { totalCents } from "@/lib/analytics";
 import type { ExpenseFilters, SortKey } from "@/lib/types";
 
 export default function ExpensesPage() {
-  const { expenses, loaded } = useExpenses();
+  const { allExpenses: expenses, loaded } = useExpenses();
   const { openAdd } = useExpenseActions();
   const toast = useToast();
   const { formatMoney } = useCurrency();
@@ -23,13 +23,16 @@ export default function ExpensesPage() {
   const [sort, setSort] = useState<SortKey>("newest");
 
   const visible = useMemo(() => sortExpenses(filterExpenses(expenses, filters), sort), [expenses, filters, sort]);
+  // Only expenses shown in the chosen currency can be added up or exported together.
+  const countable = useMemo(() => visible.filter((e) => e.inDisplayCurrency), [visible]);
+  const leftOut = visible.length - countable.length;
 
   if (!loaded) return <LoadingState />;
 
   function exportCSV() {
     try {
-      downloadCSV(`expenses-${todayISO()}.csv`, expensesToCSV(visible));
-      toast(`Exported ${visible.length} expense${visible.length === 1 ? "" : "s"}`);
+      downloadCSV(`expenses-${todayISO()}.csv`, expensesToCSV(countable));
+      toast(`Exported ${countable.length} expense${countable.length === 1 ? "" : "s"}`);
     } catch {
       toast("Could not create the CSV file", "error");
     }
@@ -41,8 +44,9 @@ export default function ExpensesPage() {
         <h1 className="text-2xl font-bold tracking-tight">Expenses</h1>
         <button
           type="button"
+          data-testid="export-csv"
           onClick={exportCSV}
-          disabled={visible.length === 0}
+          disabled={countable.length === 0}
           className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Export CSV{hasActiveFilters(filters) ? " (filtered)" : ""}
@@ -77,7 +81,15 @@ export default function ExpensesPage() {
         <>
           <p className="text-sm text-slate-600" aria-live="polite">
             Showing {visible.length} of {expenses.length} &middot; total{" "}
-            <span className="font-semibold text-slate-900">{formatMoney(totalCents(visible))}</span>
+            <span data-testid="expenses-total" className="font-semibold text-slate-900">
+              {formatMoney(totalCents(countable))}
+            </span>
+            {leftOut > 0 && (
+              <span data-testid="expenses-total-left-out" className="text-amber-700">
+                {" "}
+                (without {leftOut} expense{leftOut === 1 ? "" : "s"} in another currency: no exchange rates)
+              </span>
+            )}
           </p>
           <ExpenseList expenses={visible} />
         </>

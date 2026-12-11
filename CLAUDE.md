@@ -20,8 +20,13 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
 - **No dark mode.** Light only (`color-scheme: light`).
 - CSV cells starting with `= + - @` get a leading apostrophe (spreadsheet formula injection).
 - Fonts are the system stack on purpose: no network needed to build.
-- **Currency (ILS / USD / EUR) is a display choice only.** Amounts are plain cents with no currency; switching
-  changes the symbol, never the numbers. Always format money with `useCurrency().formatMoney`.
+- **Currency (stage 1, Dec 2026): every expense stores its own currency** (ILS / USD / EUR) next to `amountCents`
+  (`StoredExpense`, localStorage key `expense-tracker:v2`; old `v1` data is removed once with a notice). The top-bar
+  choice is the DISPLAY currency: `lib/display.ts` converts through EUR with Frankfurter rates (`lib/rates.ts`,
+  cached a day in `expense-tracker:rates`). Converted values are never written back. With no rates, amounts in another
+  currency are shown as entered and left out of totals. Always format money with `useCurrency().formatMoney`.
+- **Stable `data-testid` on every element the user works with.** Michael writes the automated UI tests himself;
+  never rename or remove an existing testid.
 - **The "Cloud" page (`/cloud`) is a SIMULATION.** No email is sent, no service is contacted, no credentials are
   asked for; the "connected account" is a fixed demo name. Say so in the UI (it does). Do not make it look real.
   Exception, and the real parts: the "This device" download, the report templates (real numbers), the SHA-256
@@ -50,7 +55,8 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.
 - `components/` UI. `ExpensesProvider` (data), `ExpenseActions` (add/edit/delete dialogs), `Toasts`.
 - `lib/` all logic and the only place with rules: `format`, `validation`, `filter`, `analytics`, `csv`, `storage`, `types`.
-- `lib/currency.ts`, `components/CurrencyProvider.tsx`, `CurrencySelect.tsx` currency choice.
+- `lib/currency.ts`, `lib/rates.ts`, `lib/display.ts`, `components/CurrencyProvider.tsx` (rates), `CurrencySelect.tsx`,
+  `RatesBar.tsx` (rate date and errors), `ExpenseAmount.tsx` currency choice and conversion.
 - `lib/cloud/` logic of the Cloud page: `templates` (Tax report, Monthly summary, Category analysis, Full data),
   `schedule`, `share`, `health` (pre-flight data check), `simulate`, `state` (validates saved data), `catalog`, `util`.
 - `components/cloud/` UI: `CloudProvider` (state, scheduler), `CloudHub` (tabs), `ExportTab`, `SchedulesTab`,
