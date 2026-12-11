@@ -49,9 +49,9 @@ export function SharesTab() {
       <section aria-labelledby="new-share" className="space-y-4 lg:col-span-2">
         <form
           onSubmit={(e) => void create(e)}
-          className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+          className="space-y-3 rounded-2xl border border-line/60 bg-surface p-4 shadow-sm"
         >
-          <h2 id="new-share" className="text-sm font-semibold text-slate-900">
+          <h2 id="new-share" className="text-sm font-semibold text-ink">
             Create a share link
           </h2>
           <div>
@@ -73,7 +73,7 @@ export function SharesTab() {
           </div>
           <fieldset>
             <legend className={labelClass}>Link expires after</legend>
-            <div className="grid grid-cols-4 gap-1 rounded-lg bg-slate-100 p-1" role="radiogroup">
+            <div className="grid grid-cols-4 gap-1 rounded-lg bg-elevated p-1" role="radiogroup">
               {EXPIRIES.map((e) => (
                 <label key={e} className="cursor-pointer">
                   <input
@@ -84,19 +84,19 @@ export function SharesTab() {
                     onChange={() => setExpiry(e)}
                     className="peer sr-only"
                   />
-                  <span className="block rounded-md px-1 py-1.5 text-center text-xs font-medium text-slate-600 peer-checked:bg-white peer-checked:text-indigo-700 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">
+                  <span className="block rounded-md px-1 py-1.5 text-center text-xs font-medium text-soft peer-checked:bg-surface peer-checked:text-accent peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                     {EXPIRY_LABELS[e]}
                   </span>
                 </label>
               ))}
             </div>
           </fieldset>
-          <label className="flex items-start gap-2 text-sm text-slate-700">
+          <label className="flex items-start gap-2 text-sm text-soft">
             <input
               type="checkbox"
               checked={allowDownload}
               onChange={(e) => setAllowDownload(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="mt-0.5 h-4 w-4 rounded border-line text-accent focus:ring-accent"
             />
             Let viewers download it as CSV
           </label>
@@ -109,15 +109,15 @@ export function SharesTab() {
               "Create link"
             )}
           </button>
-          {expenses.length === 0 && <p className="text-center text-xs text-slate-500">Add an expense first.</p>}
+          {expenses.length === 0 && <p className="text-center text-xs text-muted">Add an expense first.</p>}
           {error && (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-xs text-danger">
               {error}
             </p>
           )}
         </form>
 
-        <div className="rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+        <div className="rounded-xl bg-warn/10 p-3 text-xs leading-relaxed text-warn-soft">
           <p className="font-semibold">Before you share</p>
           <ul className="mt-1 list-disc space-y-1 pl-4">
             <li>
@@ -138,11 +138,11 @@ export function SharesTab() {
       <section aria-labelledby="share-results" className="space-y-4 lg:col-span-3">
         {shown && <ShareResult shown={shown} />}
 
-        <h2 id="share-results" className="text-sm font-semibold text-slate-900">
+        <h2 id="share-results" className="text-sm font-semibold text-ink">
           Your links ({state.shares.length})
         </h2>
         {state.shares.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-soft">
             No links yet. Create one to get a link and a QR code.
           </div>
         ) : (
@@ -150,9 +150,9 @@ export function SharesTab() {
             {state.shares.map((s) => {
               const expired = isExpired(s.expiresAt, now);
               return (
-                <li key={s.id} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                <li key={s.id} className="rounded-2xl border border-line/60 bg-surface p-3 shadow-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">{s.title}</p>
+                    <p className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{s.title}</p>
                     {s.revoked ? (
                       <StatusPill tone="red">Revoked</StatusPill>
                     ) : expired ? (
@@ -161,7 +161,7 @@ export function SharesTab() {
                       <StatusPill tone="green">Active</StatusPill>
                     )}
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-muted">
                     Created {formatDateTime(s.createdAt)} &middot; {s.records} expense{s.records === 1 ? "" : "s"}{" "}
                     &middot; {s.expiresAt ? `expires ${formatDateTime(s.expiresAt)}` : "never expires"}
                     {s.allowDownload ? "" : " · view only"}
@@ -176,14 +176,14 @@ export function SharesTab() {
                         Show link and QR
                       </button>
                     ) : (
-                      <span className="text-xs text-slate-500">Link too large to keep</span>
+                      <span className="text-xs text-muted">Link too large to keep</span>
                     )}
                     {!s.revoked && (
                       <button
                         type="button"
                         onClick={() => revokeShare(s.id)}
                         title="Blocks this link on this browser only"
-                        className="text-xs font-medium text-amber-700 hover:underline"
+                        className="text-xs font-medium text-warn hover:underline"
                       >
                         Revoke (this browser)
                       </button>
@@ -191,7 +191,7 @@ export function SharesTab() {
                     <button
                       type="button"
                       onClick={() => removeShare(s.id)}
-                      className="ml-auto text-xs font-medium text-red-600 hover:underline"
+                      className="ml-auto text-xs font-medium text-danger hover:underline"
                     >
                       Remove from list
                     </button>
@@ -209,8 +209,8 @@ export function SharesTab() {
 function ShareResult({ shown }: { shown: Shown }) {
   const { url, record } = shown;
   return (
-    <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 shadow-sm" aria-label="Share link">
-      <p className="text-sm font-semibold text-slate-900">{record.title}</p>
+    <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4 shadow-sm" aria-label="Share link">
+      <p className="text-sm font-semibold text-ink">{record.title}</p>
       <div className="mt-3 grid gap-4 sm:grid-cols-[auto_1fr]">
         <QRCode text={url} />
         <div className="min-w-0 space-y-2">
@@ -230,11 +230,11 @@ function ShareResult({ shown }: { shown: Shown }) {
               Open link
             </a>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-soft">
             {record.expiresAt ? `Expires ${formatDateTime(record.expiresAt)}.` : "Never expires."}{" "}
             {record.allowDownload ? "Viewers can download the CSV." : "View only."}
           </p>
-          <p className="text-xs text-slate-500">Scan the code with a phone camera to open the same view.</p>
+          <p className="text-xs text-muted">Scan the code with a phone camera to open the same view.</p>
         </div>
       </div>
     </div>

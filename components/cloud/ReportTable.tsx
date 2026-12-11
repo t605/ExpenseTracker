@@ -20,10 +20,10 @@ export function ReportTable({ columns, rows, footer, limit, caption }: ReportTab
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      <div className="overflow-x-auto rounded-xl border border-line/60">
         <table className="w-full text-left text-sm">
           {caption && <caption className="sr-only">{caption}</caption>}
-          <thead className="bg-slate-50 text-xs text-slate-600">
+          <thead className="bg-sunken text-xs text-soft">
             <tr>
               {columns.map((c, i) => (
                 <th
@@ -36,16 +36,16 @@ export function ReportTable({ columns, rows, footer, limit, caption }: ReportTab
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line/40">
             {shown.map((row, r) => {
               const isSubtotal = row.some((cell) => cell.startsWith("Subtotal "));
               return (
-                <tr key={r} className={isSubtotal ? "bg-slate-50 font-medium" : ""}>
+                <tr key={r} className={isSubtotal ? "bg-sunken font-medium" : ""}>
                   {row.map((cell, i) => (
                     <td
                       key={i}
                       dir="auto"
-                      className={`max-w-[14rem] truncate px-3 py-2 text-slate-800 ${numeric[i] ? "text-right tabular-nums" : ""}`}
+                      className={`max-w-[14rem] truncate px-3 py-2 text-ink ${numeric[i] ? "text-right tabular-nums" : ""}`}
                       title={cell}
                     >
                       {cell}
@@ -57,9 +57,9 @@ export function ReportTable({ columns, rows, footer, limit, caption }: ReportTab
           </tbody>
           {footer && !hidden && (
             <tfoot>
-              <tr className="border-t border-slate-300 bg-slate-50 font-semibold">
+              <tr className="border-t border-line bg-sunken font-semibold">
                 {footer.map((cell, i) => (
-                  <td key={i} className={`px-3 py-2 text-slate-900 ${numeric[i] ? "text-right tabular-nums" : ""}`}>
+                  <td key={i} className={`px-3 py-2 text-ink ${numeric[i] ? "text-right tabular-nums" : ""}`}>
                     {cell}
                   </td>
                 ))}
@@ -69,7 +69,7 @@ export function ReportTable({ columns, rows, footer, limit, caption }: ReportTab
         </table>
       </div>
       {hidden > 0 && (
-        <p className="mt-1.5 text-xs text-slate-500">
+        <p className="mt-1.5 text-xs text-muted">
           + {hidden} more row{hidden === 1 ? "" : "s"} not shown here. The full report includes them
           {footer ? " and a totals row" : ""}.
         </p>

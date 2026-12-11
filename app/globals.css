@@ -2,8 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Dark SaaS Glass palette, as red green blue numbers so Tailwind can add transparency (bg-surface/70). */
+:root {
+  --c-canvas: 11 16 32; /* #0B1020 primary background */
+  --c-sunken: 17 26 46; /* #111A2E secondary background */
+  --c-surface: 24 37 59; /* #18253B main panel */
+  --c-elevated: 34 50 75; /* #22324B elevated panel */
+  --c-glass: 38 57 85; /* #263955 translucent layer */
+  --c-line: 70 90 118; /* #465A76 border */
+  --c-ink: 244 246 255; /* #F4F6FF primary text */
+  --c-soft: 193 204 224; /* #C1CCE0 secondary text */
+  --c-muted: 154 168 194; /* #9AA8C2 hints, still 4.8:1 or more on every panel */
+  --c-accent: 100 151 255; /* #6497FF primary accent */
+  --c-accent-soft: 190 212 255; /* #BED4FF */
+  --c-accent-strong: 61 107 214; /* #3D6BD6 filled buttons, white text 4.9:1 */
+  --c-accent-deep: 51 88 184; /* #3358B8 */
+  --c-violet: 167 139 250; /* #A78BFA secondary accent */
+  --c-violet-strong: 109 79 216; /* #6D4FD8 */
+  --c-ok: 57 189 146; /* #39BD92 success */
+  --c-ok-soft: 159 229 204; /* #9FE5CC */
+  --c-ok-strong: 30 122 94; /* #1E7A5E */
+  --c-warn: 232 172 99; /* #E8AC63 warning */
+  --c-warn-soft: 245 207 160; /* #F5CFA0 */
+  --c-danger: 232 110 123; /* #E86E7B error */
+  --c-danger-soft: 245 180 188; /* #F5B4BC */
+  --c-danger-strong: 196 61 76; /* #C43D4C */
+  --c-danger-deep: 168 50 64; /* #A83240 */
+}
+
 html {
-  color-scheme: light;
+  color-scheme: dark;
   font-family:
     ui-sans-serif,
     system-ui,
@@ -13,4 +41,28 @@ html {
     "Helvetica Neue",
     Arial,
     sans-serif;
+}
+
+body {
+  color: rgb(var(--c-ink));
+  background-color: rgb(var(--c-canvas));
+  /* Soft blue and violet glow behind the page; text always sits on solid panels. */
+  background-image:
+    radial-gradient(60rem 40rem at 10% -10%, rgb(var(--c-accent) / 0.12), transparent 60%),
+    radial-gradient(50rem 35rem at 100% 0%, rgb(var(--c-violet) / 0.1), transparent 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
+}
+
+/* Native date picker and select arrows follow the dark theme. */
+input,
+select,
+textarea {
+  color-scheme: dark;
 }

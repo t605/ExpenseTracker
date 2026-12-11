@@ -16,7 +16,7 @@ export function RatesBar() {
       type="button"
       data-testid="rates-retry"
       onClick={retryRates}
-      className="rounded-md px-2 py-0.5 font-medium underline hover:bg-amber-100"
+      className="rounded-md px-2 py-0.5 font-medium underline hover:bg-warn/15"
     >
       Try again
     </button>
@@ -24,7 +24,7 @@ export function RatesBar() {
 
   if (ratesStatus === "loading") {
     return (
-      <p data-testid="rates-loading" role="status" className="px-4 py-1.5 text-center text-xs text-slate-500">
+      <p data-testid="rates-loading" role="status" className="px-4 py-1.5 text-center text-xs text-muted">
         Getting today&apos;s exchange rates...
       </p>
     );
@@ -35,7 +35,7 @@ export function RatesBar() {
       <div
         role="alert"
         data-testid="rates-error"
-        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-900"
+        className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-b border-warn/40 bg-warn/10 px-4 py-2 text-center text-sm text-warn-soft"
       >
         <span>
           Exchange rates are not available right now ({ratesError?.replace(/\.$/, "")}). Amounts are shown in the
@@ -51,7 +51,7 @@ export function RatesBar() {
   }
 
   return (
-    <div className="px-4 pt-2 text-center text-xs text-slate-500">
+    <div className="px-4 pt-2 text-center text-xs text-muted">
       <span data-testid="rates-date">
         Exchange rates of {rates ? formatDate(rates.date) : ""} (Frankfurter). Amounts are shown in{" "}
         {CURRENCY_INFO[currency].symbol} {currency}.
@@ -67,7 +67,7 @@ export function RatesBar() {
         <div
           role="alert"
           data-testid="rates-error"
-          className="mx-auto mt-1 flex max-w-3xl flex-wrap items-center justify-center gap-x-2 rounded-md bg-amber-50 px-3 py-1.5 text-sm text-amber-900"
+          className="mx-auto mt-1 flex max-w-3xl flex-wrap items-center justify-center gap-x-2 rounded-md bg-warn/10 px-3 py-1.5 text-sm text-warn-soft"
         >
           <span>
             Today&apos;s rates could not be downloaded ({ratesError?.replace(/\.$/, "")}). Using the last rates we have.

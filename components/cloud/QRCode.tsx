@@ -30,7 +30,7 @@ export function QRCode({ text, size = 208 }: { text: string; size?: number }) {
 
   if (!drawing) {
     return (
-      <p className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-600">
+      <p className="rounded-xl border border-dashed border-line p-4 text-center text-xs text-soft">
         This link is too long to fit in a QR code (the limit is about 2,900 characters). Use the link itself, or share a
         smaller report.
       </p>
@@ -45,7 +45,7 @@ export function QRCode({ text, size = 208 }: { text: string; size?: number }) {
       width={size}
       height={size}
       shapeRendering="crispEdges"
-      className="rounded-lg border border-slate-200"
+      className="rounded-lg border border-line/60"
     >
       <rect width={drawing.span} height={drawing.span} fill="#ffffff" />
       <path d={drawing.path} fill="#0f172a" />

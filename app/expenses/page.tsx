@@ -47,7 +47,7 @@ export default function ExpensesPage() {
           data-testid="export-csv"
           onClick={exportCSV}
           disabled={countable.length === 0}
-          className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-soft hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
         >
           Export CSV{hasActiveFilters(filters) ? " (filtered)" : ""}
         </button>
@@ -56,36 +56,36 @@ export default function ExpensesPage() {
       <Filters filters={filters} onChange={setFilters} sort={sort} onSortChange={setSort} />
 
       {expenses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm text-slate-600">No expenses yet.</p>
+        <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
+          <p className="text-sm text-soft">No expenses yet.</p>
           <button
             type="button"
             onClick={openAdd}
-            className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="mt-3 rounded-lg bg-gradient-to-r from-accent-strong to-violet-strong px-4 py-2 text-sm font-semibold text-white hover:from-accent-deep"
           >
             Add your first expense
           </button>
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm text-slate-600">No expenses match these filters.</p>
+        <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
+          <p className="text-sm text-soft">No expenses match these filters.</p>
           <button
             type="button"
             onClick={() => setFilters(EMPTY_FILTERS)}
-            className="mt-3 text-sm font-medium text-indigo-600 hover:underline"
+            className="mt-3 text-sm font-medium text-accent hover:underline"
           >
             Clear all filters
           </button>
         </div>
       ) : (
         <>
-          <p className="text-sm text-slate-600" aria-live="polite">
+          <p className="text-sm text-soft" aria-live="polite">
             Showing {visible.length} of {expenses.length} &middot; total{" "}
-            <span data-testid="expenses-total" className="font-semibold text-slate-900">
+            <span data-testid="expenses-total" className="font-semibold text-ink">
               {formatMoney(totalCents(countable))}
             </span>
             {leftOut > 0 && (
-              <span data-testid="expenses-total-left-out" className="text-amber-700">
+              <span data-testid="expenses-total-left-out" className="text-warn">
                 {" "}
                 (without {leftOut} expense{leftOut === 1 ? "" : "s"} in another currency: no exchange rates)
               </span>

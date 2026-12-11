@@ -7,11 +7,11 @@ import type { DestinationId } from "@/lib/cloud/types";
 export type Tone = "green" | "amber" | "red" | "slate" | "indigo";
 
 const TONES: Record<Tone, { pill: string; dot: string }> = {
-  green: { pill: "bg-emerald-50 text-emerald-700 ring-emerald-200", dot: "bg-emerald-500" },
-  amber: { pill: "bg-amber-50 text-amber-800 ring-amber-200", dot: "bg-amber-500" },
-  red: { pill: "bg-red-50 text-red-700 ring-red-200", dot: "bg-red-500" },
-  slate: { pill: "bg-slate-100 text-slate-600 ring-slate-200", dot: "bg-slate-400" },
-  indigo: { pill: "bg-indigo-50 text-indigo-700 ring-indigo-200", dot: "bg-indigo-500" },
+  green: { pill: "bg-ok/10 text-ok ring-ok/40", dot: "bg-ok" },
+  amber: { pill: "bg-warn/10 text-warn-soft ring-warn/40", dot: "bg-warn" },
+  red: { pill: "bg-danger/10 text-danger ring-danger/40", dot: "bg-danger" },
+  slate: { pill: "bg-elevated text-soft ring-line/60", dot: "bg-muted" },
+  indigo: { pill: "bg-accent/10 text-accent ring-accent/40", dot: "bg-accent" },
 };
 
 export function StatusPill({
@@ -65,24 +65,24 @@ export function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${
-        checked ? "bg-indigo-600" : "bg-slate-300"
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+        checked ? "bg-accent-strong" : "bg-glass"
       }`}
     >
       <span
-        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0.5"}`}
+        className={`inline-block h-5 w-5 rounded-full bg-surface shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0.5"}`}
       />
     </button>
   );
 }
 
 export const fieldClass =
-  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500";
-export const labelClass = "mb-1 block text-xs font-medium text-slate-600";
+  "block w-full rounded-lg border border-line bg-sunken px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent";
+export const labelClass = "mb-1 block text-xs font-medium text-soft";
 export const primaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-strong to-violet-strong px-4 py-2 text-sm font-semibold text-white shadow-sm hover:from-accent-deep disabled:cursor-not-allowed disabled:opacity-50";
 export const secondaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-soft hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
   return (

@@ -18,10 +18,10 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <div
       data-testid="sign-in-panel"
-      className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"
+      className="mx-auto max-w-md rounded-2xl border border-line/60 bg-surface p-8 text-center shadow-sm"
     >
       <h1 className="text-xl font-semibold">Sign in to see your expenses</h1>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-soft">
         Your expenses are saved in your own private space in the cloud, so you can open them on any device. Only you can
         see them.
       </p>
@@ -29,7 +29,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         type="button"
         data-testid="sign-in-google"
         onClick={signIn}
-        className="mt-5 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50"
+        className="mt-5 inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:bg-sunken"
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path
@@ -52,7 +52,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         Sign in with Google
       </button>
       {authError && (
-        <p role="alert" data-testid="auth-error" className="mt-3 text-sm text-red-600">
+        <p role="alert" data-testid="auth-error" className="mt-3 text-sm text-danger">
           {authError}
         </p>
       )}

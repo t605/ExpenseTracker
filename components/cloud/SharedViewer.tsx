@@ -13,10 +13,10 @@ import { primaryButton } from "./ui";
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-md rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+    <div className="mx-auto max-w-md rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
       <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{children}</p>
-      <Link href="/" className="mt-4 inline-block text-sm font-medium text-indigo-600 hover:underline">
+      <p className="mt-2 text-sm text-soft">{children}</p>
+      <Link href="/" className="mt-4 inline-block text-sm font-medium text-accent hover:underline">
         Go to Expense Tracker
       </Link>
     </div>
@@ -84,9 +84,9 @@ export function SharedViewer() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">Shared report</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-accent">Shared report</p>
         <h1 className="text-2xl font-bold tracking-tight">{p.title}</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-soft">
           {p.subtitle} &middot; amounts in {p.currency}
         </p>
       </div>
@@ -103,7 +103,7 @@ export function SharedViewer() {
             Download CSV
           </button>
         )}
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           A snapshot made {formatDateTime(p.created)}. It does not update.{" "}
           {p.exp ? `The link expires ${formatDateTime(p.exp)}.` : "The link does not expire."}
         </p>

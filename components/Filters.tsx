@@ -11,8 +11,8 @@ interface FiltersProps {
 }
 
 const control =
-  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500";
-const label = "block text-xs font-medium text-slate-600";
+  "mt-1 block w-full rounded-lg border border-line bg-sunken px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent";
+const label = "block text-xs font-medium text-soft";
 
 export function Filters({ filters, onChange, sort, onSortChange }: FiltersProps) {
   const set = <K extends keyof ExpenseFilters>(key: K, value: ExpenseFilters[K]) =>
@@ -20,7 +20,7 @@ export function Filters({ filters, onChange, sort, onSortChange }: FiltersProps)
   const rangeInvalid = Boolean(filters.from && filters.to && filters.from > filters.to);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-2xl border border-line/60 bg-surface p-4 shadow-sm">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="sm:col-span-2">
           <label htmlFor="search" className={label}>
@@ -90,7 +90,7 @@ export function Filters({ filters, onChange, sort, onSortChange }: FiltersProps)
         </div>
       </div>
       {rangeInvalid && (
-        <p role="alert" className="mt-2 text-xs text-red-600">
+        <p role="alert" className="mt-2 text-xs text-danger">
           The From date is after the To date, so nothing can match.
         </p>
       )}
@@ -98,7 +98,7 @@ export function Filters({ filters, onChange, sort, onSortChange }: FiltersProps)
         <button
           type="button"
           onClick={() => onChange(EMPTY_FILTERS)}
-          className="mt-3 text-xs font-medium text-indigo-600 hover:underline"
+          className="mt-3 text-xs font-medium text-accent hover:underline"
         >
           Clear all filters
         </button>
