@@ -37,7 +37,13 @@ function describeSignInError(error: unknown): string | null {
     return "This website address is not allowed to sign in yet. Add it to Authorized domains in the Firebase console.";
   if (code === "auth/network-request-failed")
     return "Could not reach Google. Check the internet connection and try again.";
-  return "Signing in did not work. Please try again.";
+  if (code === "auth/operation-not-allowed")
+    return "Google sign-in is turned off for this project. Turn on Google in Authentication > Sign-in method in the Firebase console. (auth/operation-not-allowed)";
+  if (code === "auth/configuration-not-found")
+    return "Authentication is not set up in this Firebase project yet. Open Authentication in the Firebase console and press Get started. (auth/configuration-not-found)";
+  if (code === "auth/invalid-api-key" || code === "auth/api-key-not-valid.-please-pass-a-valid-api-key.")
+    return `The Firebase settings in .env.local look wrong. Check the API key. (${code})`;
+  return code ? `Signing in did not work. Please try again. (${code})` : "Signing in did not work. Please try again.";
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -71,6 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       provider.setCustomParameters({ prompt: "select_account" });
       await signInWithPopup(fb.auth, provider);
     } catch (error) {
+      console.error("Google sign-in failed", error);
       setAuthError(describeSignInError(error));
     }
   }, []);
