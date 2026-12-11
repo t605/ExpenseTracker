@@ -7,7 +7,7 @@ filter and search, and export your data.
 Built with Next.js 14 (App Router), TypeScript and Tailwind CSS as a project for the Vanderbilt course
 "Claude Code: Software Engineering with Generative AI Agents".
 
-**Live site:** `https://t605.github.io/ExpenseTracker/` (available after the first successful deploy)
+**Live site:** `https://expense-tracker-ed2d4.web.app` (Firebase Hosting, available after the first deploy from `main`)
 
 ## Where your data is kept
 
@@ -77,13 +77,17 @@ npm run build
 
 ## How it is published
 
-Every push to `main` runs the checks and publishes the site to GitHub Pages
-(`.github/workflows/deploy.yml`). The workflow builds a static site (`STATIC_EXPORT=1`) under the repository
-name (`NEXT_PUBLIC_BASE_PATH`). Locally these settings are off, so `npm run dev` and `npm start` work as usual.
-The Firebase web settings come from the repository's Actions variables (Settings > Secrets and variables >
-Actions > Variables, the same names as in `.env.example`). Without them the published site works in
-browser-only mode. The Firestore rules are published separately, in the Firebase console or with
-`firebase deploy --only firestore:rules`.
+The site is hosted on Firebase Hosting (project `expense-tracker-ed2d4`, address
+`https://expense-tracker-ed2d4.web.app`). `.github/workflows/firebase-hosting.yml` runs the checks on every pull
+request into `main`; on every push to `main` (a merged pull request) it also builds the static site
+(`npm run build:static`, files in `out/`) and deploys it together with the Firestore rules (`firestore.rules`).
+It needs, in the repository settings (Settings > Secrets and variables > Actions):
+
+- **Variables:** the six Firebase web settings, with the same names as in `.env.example` (public values).
+- **Secret:** `FIREBASE_SERVICE_ACCOUNT`, the service account key (JSON) that lets GitHub deploy. It is a key:
+  it stays only in GitHub secrets, never in the code or in a message.
+
+The site was published on GitHub Pages before stage 2; that workflow was removed.
 
 ## Design decisions
 

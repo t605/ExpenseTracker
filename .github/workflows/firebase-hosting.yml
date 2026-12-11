@@ -1,0 +1,59 @@
+name: Check and deploy to Firebase Hosting
+
+# Every pull request into main: checks only (tests, types, lint, build).
+# Every push to main (a merged pull request): the same checks, then the site and the Firestore rules
+# go to Firebase. Nothing is deployed from a pull request.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Public web settings: Settings > Secrets and variables > Actions > Variables (names as in .env.example).
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build:static
+
+      - name: Deploy the site and the Firestore rules
+        if: github.event_name != 'pull_request'
+        env:
+          # The service account key (a secret: Settings > Secrets and variables > Actions > Secrets).
+          # It is written to a file only for this run and never printed.
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" ]; then
+            echo "::error::FIREBASE_SERVICE_ACCOUNT secret or NEXT_PUBLIC_FIREBASE_PROJECT_ID variable is missing, so nothing was deployed."
+            exit 1
+          fi
+          KEY_FILE="$RUNNER_TEMP/firebase-key.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$KEY_FILE"
+          export GOOGLE_APPLICATION_CREDENTIALS="$KEY_FILE"
+          npx -y firebase-tools@15 deploy --only hosting,firestore:rules \
+            --project "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" --non-interactive
+          rm -f "$KEY_FILE"

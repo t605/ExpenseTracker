@@ -120,8 +120,7 @@ This is the QA plan. Work through the levels in order and report real numbers, n
    (components have no automated tests: the project has no component test setup).
 3. **Before every push of code to `main`:** run the read-only `qa-reviewer` agent on the diff since the last push
    (`git diff <last pushed commit>..HEAD`; the agent runs read-only, not on docs-only changes). Fix real findings with a test each,
-   and list what it did not review. Also run the Pages build:
-   `STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/ExpenseTracker npm run build`, because that is what the deploy builds.
+   and list what it did not review. Also run `npm run build:static`, because that is what the deploy builds.
 4. **Screens are tested by hand** (README.txt section 4), on the PRODUCTION build (`npm run build`, then `npm run start -- -p 3123`;
    stop the server afterwards). Use realistic data: Hebrew and Russian text, quotes, a description starting with `=`, an empty state,
    and for share links a list over 5000 rows. Check phone width (375 px). Browser screenshots were unreliable in the desktop app pane
@@ -144,9 +143,15 @@ Export attempts (local branches, not pushed): `feature-data-export-v1` (one butt
 `-v2` (advanced dialog), `-v3` (cloud demo + currency), `-v3-currency-menu` (earlier mid-way v3).
 **`main` = the public release line** = V3 (currency + cloud demo) plus the GitHub Pages setup.
 
-## Public release (GitHub Pages)
-Owner decision (2026-10-01): publish V3 only, like ClaudeCodeTipCalculator; the other versions stay local.
-- `.github/workflows/deploy.yml` tests, type-checks, lints, builds a static export and deploys on push to `main`.
+## Public release (Firebase Hosting since stage 2; GitHub Pages before)
+Owner decision (2026-12-11): host on Firebase Hosting, project `expense-tracker-ed2d4` (`.firebaserc`), deployed
+automatically from GitHub. `.github/workflows/firebase-hosting.yml`: checks on every PR into `main`; on push to `main`
+it runs `npm run build:static` (`scripts/build-static.mjs`, root path, works on Windows) and
+`firebase deploy --only hosting,firestore:rules` with the `FIREBASE_SERVICE_ACCOUNT` secret (a key: GitHub secrets only)
+and the six `NEXT_PUBLIC_FIREBASE_*` Actions variables. `firebase.json`: `out/`, `cleanUrls`. Claude never adds
+secrets or deploys; Michael does the console and GitHub settings.
+Earlier owner decision (2026-10-01): publish V3 only, like ClaudeCodeTipCalculator; the other versions stay local.
+- The removed `.github/workflows/deploy.yml` deployed to GitHub Pages on push to `main`.
 - `next.config.mjs`: `STATIC_EXPORT=1` -> `output: "export"`, `NEXT_PUBLIC_BASE_PATH=/<repo>` -> `basePath`. Both are
   OFF locally, so `npm run dev` / `npm start` are unchanged. Share links add the base path (`buildShareUrl`).
 - Order matters on GitHub (free plan: Pages needs a PUBLIC repo): make the repo public, then Settings > Pages >
