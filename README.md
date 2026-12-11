@@ -1,6 +1,7 @@
 # Expense Tracker
 
-A personal expense tracker that runs entirely in your browser. Add expenses, see where the money goes,
+A personal expense tracker. Sign in with Google and your expenses are kept in your own private space in
+Firebase, on any device. Add expenses, see where the money goes,
 filter and search, and export your data.
 
 Built with Next.js 14 (App Router), TypeScript and Tailwind CSS as a project for the Vanderbilt course
@@ -8,10 +9,16 @@ Built with Next.js 14 (App Router), TypeScript and Tailwind CSS as a project for
 
 **Live site:** `https://t605.github.io/ExpenseTracker/` (available after the first successful deploy)
 
-## Your data stays with you
+## Where your data is kept
 
-There is no server and no account. Your expenses are saved in your own browser (`localStorage`) and never
-leave your device. The only request the app makes is for the day's exchange rates, which sends nothing about you. Clearing your browser data erases them, so export a CSV now and then.
+- **Signed in with Google** (when the site is connected to Firebase): your expenses are saved in Firestore
+  (region `me-west1`, Tel Aviv) under your own account. The access rules (`firestore.rules`) let each person
+  read and change only their own expenses; nobody else, including other signed-in users, can see them.
+- **Without Firebase settings** (for example a fresh copy on your computer): there is no sign-in and the
+  expenses stay in this browser (`localStorage`), as before.
+
+Expenses kept in a browser are not moved to the cloud when you sign in. The display currency and the
+exchange rates are kept in the browser. The rate request sends nothing about you.
 
 ## What it does
 
@@ -48,6 +55,17 @@ npm run dev
 
 Open http://localhost:3000 (add `-- -p 3123` to use another port).
 
+Without Firebase settings the app keeps expenses in the browser. To use Firebase:
+
+- **Your real project:** copy `.env.example` to `.env.local` and fill in the web app settings from the
+  Firebase console (Project settings > General > Your apps). `.env.local` is never committed.
+- **Emulators (no real project, nothing leaves your computer):** needs Java. Run `npm run emulators` in one
+  terminal; put `NEXT_PUBLIC_FIREBASE_EMULATORS=1` in `.env.local` and run `npm run dev` in another. The
+  Google sign-in window is a fake one where you pick or create a test account. The emulator screen with the
+  saved data is at http://127.0.0.1:4000.
+
+Restart `npm run dev` after changing `.env.local`.
+
 Checks used before every commit:
 
 ```
@@ -62,6 +80,10 @@ npm run build
 Every push to `main` runs the checks and publishes the site to GitHub Pages
 (`.github/workflows/deploy.yml`). The workflow builds a static site (`STATIC_EXPORT=1`) under the repository
 name (`NEXT_PUBLIC_BASE_PATH`). Locally these settings are off, so `npm run dev` and `npm start` work as usual.
+The Firebase web settings come from the repository's Actions variables (Settings > Secrets and variables >
+Actions > Variables, the same names as in `.env.example`). Without them the published site works in
+browser-only mode. The Firestore rules are published separately, in the Firebase console or with
+`firebase deploy --only firestore:rules`.
 
 ## Design decisions
 

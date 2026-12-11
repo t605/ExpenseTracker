@@ -133,6 +133,15 @@ Start with an empty app (see "Where your data is kept" to reset it).
  i) Persistence
     Reload the page, or close and reopen the browser: the expenses are still there.
 
+ i2) Google sign-in and Firestore (only when Firebase settings are set)
+    Opening the site shows "Sign in to see your expenses". Sign in with Google:
+    your name and "Sign out" appear at the top. Add an expense, open the site in
+    another browser (or another device) and sign in with the same account: it is
+    there. Sign in with a second Google account: none of the first account's
+    expenses are visible. Sign out: the expenses disappear from the screen and
+    the sign-in panel is back. A shared report link (/shared) opens without
+    signing in. Without Firebase settings there is no sign-in at all.
+
  j) Phone layout
     Make the browser window narrow (about 375 px wide). Nothing should scroll
     sideways, and the Add / Edit window should fill the bottom of the screen.

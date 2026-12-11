@@ -14,8 +14,14 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
 - **Dates are `YYYY-MM-DD` strings in local time.** Never `new Date("2026-10-01")` (that is UTC and can
   shift the day). Use `lib/format.ts`.
 - **Fixed month names** in `lib/format.ts`, not `toLocaleDateString`, so text is identical everywhere.
-- **localStorage only** (assignment says demo). Read happens in an effect; nothing is written back
-  before the first successful read, or saved data could be wiped.
+- **Storage (stage 2, Dec 2026): Firestore after Google sign-in, localStorage without Firebase settings.**
+  `AuthProvider` status `local` (no `NEXT_PUBLIC_FIREBASE_*` settings) keeps the old browser mode: read in an
+  effect, nothing written back before the first successful read. With settings, `AuthGate` shows the sign-in
+  panel (except `/shared`), and `ExpensesProvider` follows `users/{uid}/expenses/{id}` with `onSnapshot`; writes
+  go to Firestore and come back through the listener. `firestore.rules` = owner only, fields checked like
+  `lib/validation.ts` (keep both in step). Settings live in `.env.local` / Actions variables, never in the repo.
+  Emulators: `npm run emulators` + `NEXT_PUBLIC_FIREBASE_EMULATORS=1` (project `demo-expense-tracker`).
+  Browser data is not moved to the cloud. Currency choice, rates and Cloud-page state stay in localStorage.
 - **No chart library.** Charts are plain SVG/CSS in `components/Charts.tsx`.
 - **No dark mode.** Light only (`color-scheme: light`).
 - CSV cells starting with `= + - @` get a leading apostrophe (spreadsheet formula injection).
@@ -54,6 +60,8 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
 ## Files
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.
 - `components/` UI. `ExpensesProvider` (data), `ExpenseActions` (add/edit/delete dialogs), `Toasts`.
+- `lib/firebase/` config (env), client (starts Firebase, emulators), expenses (Firestore paths and reads/writes).
+  `components/AuthProvider.tsx`, `AuthGate.tsx` (sign-in panel), `AuthMenu.tsx` (name + Sign out).
 - `lib/` all logic and the only place with rules: `format`, `validation`, `filter`, `analytics`, `csv`, `storage`, `types`.
 - `lib/currency.ts`, `lib/rates.ts`, `lib/display.ts`, `components/CurrencyProvider.tsx` (rates), `CurrencySelect.tsx`,
   `RatesBar.tsx` (rate date and errors), `ExpenseAmount.tsx` currency choice and conversion.

@@ -6,6 +6,8 @@ import { useExpenseActions } from "./ExpenseActions";
 import { CurrencySelect } from "./CurrencySelect";
 import { useCurrency } from "./CurrencyProvider";
 import { CURRENCY_INFO } from "@/lib/currency";
+import { useAuth } from "./AuthProvider";
+import { AuthMenu } from "./AuthMenu";
 
 const LINKS = [
   { href: "/", label: "Dashboard" },
@@ -17,6 +19,9 @@ export function Header() {
   const pathname = usePathname();
   const { openAdd } = useExpenseActions();
   const { currency } = useCurrency();
+  // Adding needs a place to save: this browser, or the cloud once signed in.
+  const { status } = useAuth();
+  const canAdd = status === "local" || status === "signedIn";
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
@@ -50,15 +55,18 @@ export function Header() {
         </nav>
         <div className="order-2 ml-auto flex items-center gap-2 sm:order-3">
           <CurrencySelect />
-          <button
-            type="button"
-            data-testid="add-expense"
-            onClick={openAdd}
-            className="whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
-          >
-            <span className="sm:hidden">+ Add</span>
-            <span className="hidden sm:inline">+ Add expense</span>
-          </button>
+          {canAdd && (
+            <button
+              type="button"
+              data-testid="add-expense"
+              onClick={openAdd}
+              className="whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+            >
+              <span className="sm:hidden">+ Add</span>
+              <span className="hidden sm:inline">+ Add expense</span>
+            </button>
+          )}
+          <AuthMenu />
         </div>
       </div>
     </header>
