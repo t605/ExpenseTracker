@@ -5,14 +5,17 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "node scripts/build-static.mjs",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"{app,components,lib,tests,.claude}/**/*.{ts,tsx,mjs,css,json}\" \"*.{mjs,ts,json}\" \".eslintrc.json\" \".prettierrc.json\"",
-    "format:check": "prettier --check \"{app,components,lib,tests,.claude}/**/*.{ts,tsx,mjs,css,json}\" \"*.{mjs,ts,json}\" \".eslintrc.json\" \".prettierrc.json\""
+    "format:check": "prettier --check \"{app,components,lib,tests,.claude}/**/*.{ts,tsx,mjs,css,json}\" \"*.{mjs,ts,json}\" \".eslintrc.json\" \".prettierrc.json\"",
+    "emulators": "npx -y firebase-tools@15 emulators:start --project demo-expense-tracker"
   },
   "dependencies": {
+    "firebase": "^13.5.0",
     "next": "14.2.35",
     "qrcode-generator": "^2.0.4",
     "react": "^18",

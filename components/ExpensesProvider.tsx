@@ -7,6 +7,9 @@ import type { Currency } from "@/lib/currency";
 import { loadExpenses, newId, saveExpenses } from "@/lib/storage";
 import { toDisplayExpenses } from "@/lib/display";
 import { useCurrency } from "./CurrencyProvider";
+import { useAuth } from "./AuthProvider";
+import { getFirebase } from "@/lib/firebase/client";
+import { deleteExpenseDoc, saveExpenseDoc, subscribeToExpenses } from "@/lib/firebase/expenses";
 
 /** A checked form value plus the currency it was entered in. */
 export type ExpenseInput = ValidExpense & { currency: Currency };
@@ -21,9 +24,11 @@ interface ExpensesContextValue {
   allExpenses: DisplayExpense[];
   /** How many expenses are left out of totals because they could not be converted. */
   notConvertedCount: number;
-  /** False until localStorage has been read in the browser. */
+  /** False until the expenses have been read (from this browser, or from Firestore after signing in). */
   loaded: boolean;
-  /** Set when localStorage could not be read or written. */
+  /** Where the expenses live: this browser only, or the signed-in user's Firestore folder. */
+  source: "browser" | "cloud";
+  /** Set when the expenses could not be read or saved. */
   storageError: string | null;
   /** True when old data (saved before currencies were stored) was removed on this start. */
   oldDataRemoved: boolean;
@@ -37,6 +42,9 @@ const ExpensesContext = createContext<ExpensesContextValue | null>(null);
 
 export function ExpensesProvider({ children }: { children: React.ReactNode }) {
   const { currency, rates } = useCurrency();
+  const { status, user } = useAuth();
+  const local = status === "local";
+  const uid = status === "signedIn" ? (user?.uid ?? null) : null;
   // The saved records: amounts exactly as entered. Conversion never writes into these.
   const [records, setRecords] = useState<StoredExpense[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -44,8 +52,13 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
   const [oldDataRemoved, setOldDataRemoved] = useState(false);
   // Never write back before the first read, or we would wipe saved data with [].
   const readOk = useRef(false);
+  // The latest records, for updates written to Firestore (they need the whole record).
+  const recordsRef = useRef(records);
+  recordsRef.current = records;
 
+  // Browser mode (Firebase not set up): read localStorage once.
   useEffect(() => {
+    if (!local) return;
     try {
       const result = loadExpenses();
       setRecords(result.expenses);
@@ -55,30 +68,84 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
       setStorageError("Your saved expenses could not be read. New expenses will not be saved until this is fixed.");
     }
     setLoaded(true);
-  }, []);
+  }, [local]);
 
   useEffect(() => {
-    if (!loaded || !readOk.current) return;
+    if (!local || !loaded || !readOk.current) return;
     try {
       saveExpenses(records);
       setStorageError(null);
     } catch {
       setStorageError("Could not save to this browser (storage may be full or blocked).");
     }
-  }, [records, loaded]);
+  }, [records, loaded, local]);
 
-  const addExpense = useCallback((value: ExpenseInput) => {
-    const expense: StoredExpense = { ...value, id: newId(), createdAt: new Date().toISOString() };
-    setRecords((prev) => [expense, ...prev]);
-  }, []);
+  // Cloud mode: follow the signed-in user's expenses in Firestore. Signing out clears them from the screen.
+  useEffect(() => {
+    if (!uid) return;
+    const fb = getFirebase();
+    if (!fb) return;
+    setLoaded(false);
+    const unsubscribe = subscribeToExpenses(
+      fb.db,
+      uid,
+      (list) => {
+        setRecords(list);
+        setStorageError(null);
+        setLoaded(true);
+      },
+      () => {
+        setStorageError("Your expenses could not be loaded from the cloud. Check the connection and reload the page.");
+        setLoaded(true);
+      },
+    );
+    return () => {
+      unsubscribe();
+      setRecords([]);
+      setLoaded(false);
+    };
+  }, [uid]);
 
-  const updateExpense = useCallback((id: string, value: ExpenseInput) => {
-    setRecords((prev) => prev.map((e) => (e.id === id ? { ...e, ...value } : e)));
-  }, []);
+  /** Runs a Firestore write; the screen updates at once through the listener, errors become a banner. */
+  const writeCloud = useCallback(
+    (write: (db: NonNullable<ReturnType<typeof getFirebase>>["db"], uid: string) => Promise<void>) => {
+      const fb = getFirebase();
+      if (!fb || !uid) return;
+      write(fb.db, uid).catch(() =>
+        setStorageError("The last change could not be saved to the cloud. Check the connection and try again."),
+      );
+    },
+    [uid],
+  );
 
-  const deleteExpense = useCallback((id: string) => {
-    setRecords((prev) => prev.filter((e) => e.id !== id));
-  }, []);
+  const addExpense = useCallback(
+    (value: ExpenseInput) => {
+      const expense: StoredExpense = { ...value, id: newId(), createdAt: new Date().toISOString() };
+      if (local) setRecords((prev) => [expense, ...prev]);
+      else writeCloud((db, id) => saveExpenseDoc(db, id, expense));
+    },
+    [local, writeCloud],
+  );
+
+  const updateExpense = useCallback(
+    (id: string, value: ExpenseInput) => {
+      if (local) {
+        setRecords((prev) => prev.map((e) => (e.id === id ? { ...e, ...value } : e)));
+        return;
+      }
+      const current = recordsRef.current.find((e) => e.id === id);
+      if (current) writeCloud((db, u) => saveExpenseDoc(db, u, { ...current, ...value }));
+    },
+    [local, writeCloud],
+  );
+
+  const deleteExpense = useCallback(
+    (id: string) => {
+      if (local) setRecords((prev) => prev.filter((e) => e.id !== id));
+      else writeCloud((db, u) => deleteExpenseDoc(db, u, id));
+    },
+    [local, writeCloud],
+  );
 
   const dismissOldDataNotice = useCallback(() => setOldDataRemoved(false), []);
 
@@ -91,6 +158,7 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
       allExpenses,
       notConvertedCount: allExpenses.length - expenses.length,
       loaded,
+      source: local ? ("browser" as const) : ("cloud" as const),
       storageError,
       oldDataRemoved,
       dismissOldDataNotice,
@@ -99,6 +167,7 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
       deleteExpense,
     }),
     [
+      local,
       expenses,
       allExpenses,
       loaded,

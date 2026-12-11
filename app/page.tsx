@@ -12,7 +12,7 @@ import { sortExpenses } from "@/lib/filter";
 
 export default function DashboardPage() {
   // `expenses`: counted in the chosen currency (totals, charts). `allExpenses`: every expense, for the list.
-  const { expenses, allExpenses, loaded } = useExpenses();
+  const { expenses, allExpenses, loaded, source } = useExpenses();
   const { openAdd } = useExpenseActions();
   const now = useMemo(() => new Date(), []);
   const recent = useMemo(() => sortExpenses(allExpenses, "newest").slice(0, 5), [allExpenses]);
@@ -24,11 +24,14 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-md rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
         <h1 className="text-xl font-semibold">Welcome to Expense Tracker</h1>
         <p className="mt-2 text-sm text-slate-600">
-          You have not added any expenses yet. Add your first one and this page will show where your money goes. Your
-          data stays in this browser only.
+          You have not added any expenses yet. Add your first one and this page will show where your money goes.{" "}
+          {source === "cloud"
+            ? "Your expenses are saved in your own private space in the cloud; only you can see them."
+            : "Your data stays in this browser only."}
         </p>
         <button
           type="button"
+          data-testid="add-first-expense"
           onClick={openAdd}
           className="mt-5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
         >
