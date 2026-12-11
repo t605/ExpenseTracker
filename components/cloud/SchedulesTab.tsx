@@ -67,8 +67,8 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
   return (
     <div className="grid gap-6 lg:grid-cols-5">
       <section aria-labelledby="new-schedule" className="lg:col-span-2">
-        <form onSubmit={create} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 id="new-schedule" className="text-sm font-semibold text-slate-900">
+        <form onSubmit={create} className="space-y-3 rounded-2xl border border-line/60 bg-surface p-4 shadow-sm">
+          <h2 id="new-schedule" className="text-sm font-semibold text-ink">
             New automatic export
           </h2>
 
@@ -144,7 +144,7 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
             </div>
           )}
           {info.needsConnection && !connected && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warn/10 p-2.5 text-xs text-warn-soft">
               <span>{info.label} is not connected.</span>
               <button type="button" onClick={() => onConnect(destination)} className={secondaryButton}>
                 Connect
@@ -154,7 +154,7 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
 
           <fieldset>
             <legend className={labelClass}>How often</legend>
-            <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1" role="radiogroup">
+            <div className="grid grid-cols-3 gap-1 rounded-lg bg-elevated p-1" role="radiogroup">
               {FREQUENCIES.map((f) => (
                 <label key={f} className="cursor-pointer">
                   <input
@@ -165,7 +165,7 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
                     onChange={() => setFrequency(f)}
                     className="peer sr-only"
                   />
-                  <span className="block rounded-md px-2 py-1.5 text-center text-xs font-medium text-slate-600 peer-checked:bg-white peer-checked:text-indigo-700 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">
+                  <span className="block rounded-md px-2 py-1.5 text-center text-xs font-medium text-soft peer-checked:bg-surface peer-checked:text-accent peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                     {FREQUENCY_LABELS[f]}
                   </span>
                 </label>
@@ -231,12 +231,12 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
             </div>
           </div>
 
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700" aria-live="polite">
+          <p className="rounded-lg bg-sunken px-3 py-2 text-xs text-soft" aria-live="polite">
             {describeTiming(timing)}. First run {untilLabel(upcoming, now)} ({formatDateTime(upcoming.toISOString())}).
           </p>
 
           {error && (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-xs text-danger">
               {error}
             </p>
           )}
@@ -245,7 +245,7 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
           </button>
         </form>
 
-        <p className="mt-3 rounded-xl bg-indigo-50 p-3 text-xs leading-relaxed text-indigo-900">
+        <p className="mt-3 rounded-xl bg-accent/10 p-3 text-xs leading-relaxed text-accent-soft">
           <span className="font-semibold">How this works here:</span> a web page cannot run while it is closed.
           Schedules run while Expense Tracker is open, and any run that came due while it was closed is made up the next
           time you open it (marked &ldquo;catch-up&rdquo; in History). Real background jobs would need a server.
@@ -253,11 +253,11 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
       </section>
 
       <section aria-labelledby="your-schedules" className="space-y-3 lg:col-span-3">
-        <h2 id="your-schedules" className="text-sm font-semibold text-slate-900">
+        <h2 id="your-schedules" className="text-sm font-semibold text-ink">
           Your schedules ({state.schedules.length})
         </h2>
         {state.schedules.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-soft">
             No automatic exports yet. Create one on the left, for example a monthly summary emailed on the 1st.
           </div>
         ) : (
@@ -300,17 +300,17 @@ function ScheduleCard({
   const next = nextRunOf(s);
   return (
     <article
-      className={`rounded-2xl border bg-white p-4 shadow-sm ${s.enabled ? "border-slate-200" : "border-slate-200 opacity-75"}`}
+      className={`rounded-2xl border bg-surface p-4 shadow-sm ${s.enabled ? "border-line/60" : "border-line/60 opacity-75"}`}
     >
       <div className="flex items-start gap-3">
         <ServiceBadge destination={s.destination} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold text-slate-900">{s.name}</h3>
-          <p className="text-xs text-slate-600">
+          <h3 className="truncate text-sm font-semibold text-ink">{s.name}</h3>
+          <p className="text-xs text-soft">
             {TEMPLATES[s.template].label} to {info.label}
             {info.kind === "email" && s.recipient ? ` (${s.recipient})` : ""}
           </p>
-          <p className="mt-1 text-xs text-slate-500">{describeTiming(s)}</p>
+          <p className="mt-1 text-xs text-muted">{describeTiming(s)}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
           <Toggle checked={s.enabled} onChange={onToggle} label={`${s.name}: ${s.enabled ? "pause" : "resume"}`} />
@@ -318,12 +318,12 @@ function ScheduleCard({
         </div>
       </div>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-slate-500">Next run</dt>
-        <dd className="text-slate-800">
+        <dt className="text-muted">Next run</dt>
+        <dd className="text-ink">
           {s.enabled ? `${untilLabel(next, now)} (${formatDateTime(next.toISOString())})` : "Paused"}
         </dd>
-        <dt className="text-slate-500">Last run</dt>
-        <dd className="text-slate-800">{s.lastRunAt ? timeAgo(s.lastRunAt, now) : "Never"}</dd>
+        <dt className="text-muted">Last run</dt>
+        <dd className="text-ink">{s.lastRunAt ? timeAgo(s.lastRunAt, now) : "Never"}</dd>
       </dl>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button type="button" onClick={onRun} disabled={busy} className={secondaryButton}>
@@ -338,7 +338,7 @@ function ScheduleCard({
         >
           Simulate being away
         </button>
-        <button type="button" onClick={onRemove} className="ml-auto text-xs font-medium text-red-600 hover:underline">
+        <button type="button" onClick={onRemove} className="ml-auto text-xs font-medium text-danger hover:underline">
           Delete
         </button>
       </div>

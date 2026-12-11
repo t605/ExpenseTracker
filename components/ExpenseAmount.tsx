@@ -13,18 +13,18 @@ export function ExpenseAmount({ expense }: { expense: DisplayExpense }) {
   const converted = expense.inDisplayCurrency && expense.currency !== currency;
   return (
     <span className="flex flex-col items-end">
-      <span data-testid="expense-amount" className="text-sm font-semibold tabular-nums text-slate-900">
+      <span data-testid="expense-amount" className="text-sm font-semibold tabular-nums text-ink">
         {expense.inDisplayCurrency
           ? formatMoney(expense.amountCents)
           : formatCurrency(expense.originalCents, expense.currency)}
       </span>
       {converted && (
-        <span data-testid="expense-original-amount" className="text-xs tabular-nums text-slate-500">
+        <span data-testid="expense-original-amount" className="text-xs tabular-nums text-muted">
           {formatCurrency(expense.originalCents, expense.currency)} entered
         </span>
       )}
       {!expense.inDisplayCurrency && (
-        <span data-testid="expense-not-converted" className="text-xs text-amber-700">
+        <span data-testid="expense-not-converted" className="text-xs text-warn">
           not converted
         </span>
       )}

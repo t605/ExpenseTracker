@@ -43,7 +43,7 @@ export function CloudHub() {
       <SyncStatusBar />
 
       {storageError && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-lg bg-danger/10 px-4 py-2 text-sm text-danger">
           {storageError}
         </p>
       )}
@@ -51,7 +51,7 @@ export function CloudHub() {
       <div
         role="tablist"
         aria-label="Export and share sections"
-        className="flex gap-1 overflow-x-auto rounded-xl bg-slate-200/60 p-1"
+        className="flex gap-1 overflow-x-auto rounded-xl bg-sunken p-1"
       >
         {tabs.map((t) => (
           <button
@@ -76,12 +76,12 @@ export function CloudHub() {
               document.getElementById(`tab-${tabs[next].id}`)?.focus();
             }}
             className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-medium transition ${
-              tab === t.id ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600 hover:text-slate-900"
+              tab === t.id ? "bg-surface text-accent shadow-sm" : "text-soft hover:text-ink"
             }`}
           >
             {t.label}
             {t.count !== undefined && t.count > 0 && (
-              <span className="rounded-full bg-slate-100 px-1.5 text-xs text-slate-600">{t.count}</span>
+              <span className="rounded-full bg-elevated px-1.5 text-xs text-soft">{t.count}</span>
             )}
           </button>
         ))}

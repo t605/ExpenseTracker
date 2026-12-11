@@ -104,8 +104,8 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
       <fieldset disabled={running} className="min-w-0 space-y-6 lg:col-span-3">
         {/* 1. Template */}
         <section aria-labelledby="step-template">
-          <h2 id="step-template" className="mb-2 text-sm font-semibold text-slate-900">
-            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">
+          <h2 id="step-template" className="mb-2 text-sm font-semibold text-ink">
+            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-strong text-xs text-white">
               1
             </span>
             Choose a report
@@ -125,10 +125,10 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                   }}
                   className="peer sr-only"
                 />
-                <span className="block h-full rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 peer-checked:ring-1 peer-checked:ring-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">
-                  <span className="block text-sm font-semibold text-slate-900">{TEMPLATES[id].label}</span>
-                  <span className="mt-0.5 block text-xs text-slate-600">{TEMPLATES[id].tagline}</span>
-                  <span className="mt-1.5 block text-[11px] font-medium uppercase tracking-wide text-indigo-600">
+                <span className="block h-full rounded-xl border border-line/60 bg-surface p-3 shadow-sm transition peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:ring-1 peer-checked:ring-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
+                  <span className="block text-sm font-semibold text-ink">{TEMPLATES[id].label}</span>
+                  <span className="mt-0.5 block text-xs text-soft">{TEMPLATES[id].tagline}</span>
+                  <span className="mt-1.5 block text-[11px] font-medium uppercase tracking-wide text-accent">
                     For: {TEMPLATES[id].purpose}
                   </span>
                 </span>
@@ -139,8 +139,8 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
 
         {/* 2. Destination */}
         <section aria-labelledby="step-destination">
-          <h2 id="step-destination" className="mb-2 text-sm font-semibold text-slate-900">
-            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">
+          <h2 id="step-destination" className="mb-2 text-sm font-semibold text-ink">
+            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-strong text-xs text-white">
               2
             </span>
             Choose where it goes
@@ -163,11 +163,11 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                     }}
                     className="peer sr-only"
                   />
-                  <span className="flex h-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition peer-checked:border-indigo-600 peer-checked:bg-indigo-50/60 peer-checked:ring-1 peer-checked:ring-indigo-600 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">
+                  <span className="flex h-full items-center gap-3 rounded-xl border border-line/60 bg-surface p-3 shadow-sm transition peer-checked:border-accent peer-checked:bg-accent/10 peer-checked:ring-1 peer-checked:ring-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                     <ServiceBadge destination={id} />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-slate-900">{d.label}</span>
-                      <span className="block truncate text-xs text-slate-500">{d.blurb}</span>
+                      <span className="block text-sm font-semibold text-ink">{d.label}</span>
+                      <span className="block truncate text-xs text-muted">{d.blurb}</span>
                     </span>
                     {d.needsConnection &&
                       (connected ? (
@@ -184,15 +184,15 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
 
         {/* 3. Details */}
         <section aria-labelledby="step-details">
-          <h2 id="step-details" className="mb-2 text-sm font-semibold text-slate-900">
-            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">
+          <h2 id="step-details" className="mb-2 text-sm font-semibold text-ink">
+            <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-strong text-xs text-white">
               3
             </span>
             Details
           </h2>
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="space-y-3 rounded-xl border border-line/60 bg-surface p-4 shadow-sm">
             {needsConnect && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warn/10 p-3 text-sm text-warn-soft">
                 <span>{info.label} is not connected yet.</span>
                 <button type="button" onClick={() => onConnect(destination)} className={primaryButton}>
                   Connect {info.label}
@@ -200,7 +200,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
               </div>
             )}
             {info.kind === "local" && (
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-soft">
                 A CSV file will be saved to your Downloads folder. Nothing is uploaded. This is the one real
                 destination.
               </p>
@@ -220,9 +220,9 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                     onChange={(e) => setRecipient(e.target.value)}
                     className={fieldClass}
                   />
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-muted">
                     Simulated: no email is sent. Try{" "}
-                    <code className="rounded bg-slate-100 px-1">bounce@fail.example</code> to see a failed delivery.
+                    <code className="rounded bg-elevated px-1">bounce@fail.example</code> to see a failed delivery.
                   </p>
                 </div>
                 <div>
@@ -271,7 +271,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                   onChange={(e) => setFolder(e.target.value)}
                   className={fieldClass}
                 />
-                <p className="mt-1 text-xs text-slate-500">Leave empty to use the folder set for this connection.</p>
+                <p className="mt-1 text-xs text-muted">Leave empty to use the folder set for this connection.</p>
               </div>
             )}
           </div>
@@ -280,11 +280,11 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
 
       {/* Preview + action */}
       <aside className="space-y-4 lg:col-span-2" aria-label="Preview and send">
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-20">
+        <div className="space-y-3 rounded-2xl border border-line/60 bg-surface p-4 shadow-sm lg:sticky lg:top-20">
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Preview</p>
-            <h2 className="text-lg font-semibold text-slate-900">{report.title}</h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">Preview</p>
+            <h2 className="text-lg font-semibold text-ink">{report.title}</h2>
+            <p className="text-xs text-soft">
               {report.subtitle} &middot; {report.recordCount} expense{report.recordCount === 1 ? "" : "s"} &middot;{" "}
               {currency}
             </p>
@@ -295,7 +295,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
               {health.map((h) => (
                 <li
                   key={h.id}
-                  className={`rounded-lg px-3 py-2 text-xs ${h.level === "warn" ? "bg-amber-50 text-amber-900" : "bg-slate-50 text-slate-700"}`}
+                  className={`rounded-lg px-3 py-2 text-xs ${h.level === "warn" ? "bg-warn/10 text-warn-soft" : "bg-sunken text-soft"}`}
                 >
                   <span className="font-semibold">{h.level === "warn" ? "Check: " : "Note: "}</span>
                   {h.message}
@@ -304,7 +304,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
             </ul>
           )}
           {health.length === 0 && (
-            <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+            <p className="rounded-lg bg-ok/10 px-3 py-2 text-xs text-ok-soft">
               Data check passed: no duplicates, future dates or odd amounts found.
             </p>
           )}
@@ -318,29 +318,26 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
               caption={`${report.title} preview`}
             />
           ) : (
-            <p className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">
+            <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-muted">
               No rows to show.
             </p>
           )}
 
           {running && activity ? (
-            <ol className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-sm" aria-label="Progress">
+            <ol className="space-y-1.5 rounded-xl bg-sunken p-3 text-sm" aria-label="Progress">
               {activity.steps.map((label, i) => (
-                <li
-                  key={label}
-                  className={`flex items-center gap-2 ${i > activity.index ? "text-slate-400" : "text-slate-800"}`}
-                >
+                <li key={label} className={`flex items-center gap-2 ${i > activity.index ? "text-muted" : "text-ink"}`}>
                   {i < activity.index ? (
                     <span
-                      className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white"
+                      className="flex h-4 w-4 items-center justify-center rounded-full bg-ok-strong text-[10px] text-white"
                       aria-label="done"
                     >
                       &#10003;
                     </span>
                   ) : i === activity.index ? (
-                    <Spinner className="h-4 w-4 text-indigo-600" />
+                    <Spinner className="h-4 w-4 text-accent" />
                   ) : (
-                    <span className="h-4 w-4 rounded-full border border-slate-300" aria-hidden="true" />
+                    <span className="h-4 w-4 rounded-full border border-line" aria-hidden="true" />
                   )}
                   {label}
                 </li>
@@ -362,7 +359,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                   actionLabel
                 )}
               </button>
-              {blocker && <p className="mt-1.5 text-center text-xs text-slate-500">{blocker}</p>}
+              {blocker && <p className="mt-1.5 text-center text-xs text-muted">{blocker}</p>}
             </div>
           )}
         </div>
@@ -387,33 +384,33 @@ function ResultCard({
   return (
     <div
       role="status"
-      className={`rounded-2xl border p-4 shadow-sm ${ok ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}
+      className={`rounded-2xl border p-4 shadow-sm ${ok ? "border-ok/40 bg-ok/10" : "border-danger/40 bg-danger/10"}`}
     >
-      <p className={`text-sm font-semibold ${ok ? "text-emerald-900" : "text-red-900"}`}>
+      <p className={`text-sm font-semibold ${ok ? "text-ok-soft" : "text-danger-soft"}`}>
         {ok ? (info.kind === "local" ? "File saved" : `Done: ${info.label} (simulated)`) : "Export failed"}
       </p>
       {ok ? (
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-emerald-900">
-          <dt className="text-emerald-700">Where</dt>
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-ok-soft">
+          <dt className="text-ok">Where</dt>
           <dd className="break-all">{entry.detail}</dd>
-          <dt className="text-emerald-700">File</dt>
+          <dt className="text-ok">File</dt>
           <dd className="break-all">
             {entry.filename} ({formatBytes(entry.bytes)}, {entry.records} expense{entry.records === 1 ? "" : "s"})
           </dd>
-          <dt className="text-emerald-700">When</dt>
+          <dt className="text-ok">When</dt>
           <dd>{formatDateTime(entry.at)}</dd>
-          <dt className="text-emerald-700">Fingerprint</dt>
+          <dt className="text-ok">Fingerprint</dt>
           <dd className="flex flex-wrap items-center gap-2">
-            <code className="rounded bg-white/70 px-1">{entry.fingerprint.slice(0, 12)}</code>
+            <code className="rounded bg-surface/70 px-1">{entry.fingerprint.slice(0, 12)}</code>
             <CopyButton
               text={entry.fingerprint}
               label="Copy SHA-256"
-              className="rounded-md px-2 py-0.5 text-xs font-medium text-emerald-800 underline"
+              className="rounded-md px-2 py-0.5 text-xs font-medium text-ok-soft underline"
             />
           </dd>
         </dl>
       ) : (
-        <p className="mt-1 text-sm text-red-800">{entry.error}</p>
+        <p className="mt-1 text-sm text-danger-soft">{entry.error}</p>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         {ok && (

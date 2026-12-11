@@ -17,12 +17,12 @@ function StatCard({
   testId: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p data-testid={testId} className="mt-1 truncate text-2xl font-bold tracking-tight text-slate-900">
+    <div className="rounded-2xl border border-line/60 bg-surface p-5 shadow-sm">
+      <p className="text-sm text-muted">{label}</p>
+      <p data-testid={testId} className="mt-1 truncate text-2xl font-bold tracking-tight text-ink">
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
 }
@@ -52,7 +52,7 @@ export function SummaryCards({ expenses, now }: { expenses: Expense[]; now: Date
           change === null ? (
             "No spending last month to compare"
           ) : (
-            <span className={change > 0 ? "text-red-600" : "text-emerald-600"}>
+            <span className={change > 0 ? "text-danger" : "text-ok"}>
               {change > 0 ? "↑" : change < 0 ? "↓" : ""} {Math.abs(change)}% vs last month
             </span>
           )

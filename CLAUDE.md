@@ -56,6 +56,13 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
 - **One added dependency: `qrcode-generator`** (tiny, no dependencies) for real QR codes.
 - Cloud settings/history/shares live in localStorage `expense-tracker:cloud:v1`, read in an effect and not written
   before the first successful read (same rule as the expenses).
+- **Design: Dark SaaS Glass (stage 3, owner's choice 2026-12-11).** All colours are tokens: CSS variables in
+  `app/globals.css`, named in `tailwind.config.ts` (`canvas`, `sunken`, `surface`, `elevated`, `glass`, `line`, `ink`,
+  `soft`, `muted`, `accent`, `violet`, `ok`, `warn`, `danger`). Use these names, not Tailwind's `slate`/`indigo`/`white`.
+  Only category colours (`lib/categories.ts`) and service badges (`lib/cloud/catalog.ts`) keep plain Tailwind colours.
+  Text sits on solid panels (no blur behind text); filled buttons use `accent-strong`/`danger-strong` so white text stays
+  readable. The logo is the owner's panda (`app/icon.png`, also the browser tab icon): never redraw, crop or recolour it.
+  The design keeps every element and `data-testid`: it adds no controls.
 
 ## Files
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.
@@ -157,6 +164,6 @@ Earlier owner decision (2026-10-01): publish V3 only, like ClaudeCodeTipCalculat
 - Order matters on GitHub (free plan: Pages needs a PUBLIC repo): make the repo public, then Settings > Pages >
   Source = "GitHub Actions", then push `main`, then Settings > Branches > default branch = `main`.
 - Audit before going public (done): commits use the GitHub noreply address; no keys, tokens, `.env`, or personal logo;
-  the favicon is the Next.js default. No LICENSE file yet (owner's choice; without one, all rights are reserved).
+  the favicon is the owner's panda logo (`app/icon.png`). No LICENSE file yet (owner's choice; without one, all rights are reserved).
 - Known harmless noise: under a sub-path Next requests `/<repo>.txt` for the home link prefetch and gets a 404.
 Windows: `git` is not on PATH; use GitHub Desktop's bundled `git.exe`.

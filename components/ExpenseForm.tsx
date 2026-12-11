@@ -17,7 +17,7 @@ interface ExpenseFormProps {
 
 /** Look shared by every field; the width is added per field (a full-width class here would beat w-28 on the currency box). */
 const baseClass =
-  "block rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500";
+  "block rounded-lg border bg-sunken px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent";
 const inputClass = `mt-1 w-full ${baseClass}`;
 
 export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
@@ -52,13 +52,13 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
     return {
       "aria-invalid": errors[key] ? true : undefined,
       "aria-describedby": errors[key] ? `${key}-error` : undefined,
-      className: `${layout ? `${baseClass} ${layout}` : inputClass} ${errors[key] ? "border-red-400" : "border-slate-300"}`,
+      className: `${layout ? `${baseClass} ${layout}` : inputClass} ${errors[key] ? "border-danger" : "border-line"}`,
     } as const;
   }
 
   function error(key: keyof ExpenseFormValues) {
     return errors[key] ? (
-      <p id={`${key}-error`} className="mt-1 text-xs text-red-600">
+      <p id={`${key}-error`} className="mt-1 text-xs text-danger">
         {errors[key]}
       </p>
     ) : null;
@@ -67,7 +67,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4" data-testid="expense-form">
       <div>
-        <label htmlFor="amount" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="amount" className="block text-sm font-medium text-soft">
           Amount ({CURRENCY_INFO[currency].symbol})
         </label>
         <div className="mt-1 flex gap-2">
@@ -89,7 +89,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
             onChange={(e) => {
               if (isCurrency(e.target.value)) setCurrency(e.target.value);
             }}
-            className={`${baseClass} w-28 flex-none border-slate-300`}
+            className={`${baseClass} w-28 flex-none border-line`}
           >
             {CURRENCIES.map((c) => (
               <option key={c} value={c}>
@@ -103,7 +103,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0">
-          <label htmlFor="date" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="date" className="block text-sm font-medium text-soft">
             Date
           </label>
           <input
@@ -117,7 +117,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
           {error("date")}
         </div>
         <div className="min-w-0">
-          <label htmlFor="category" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="category" className="block text-sm font-medium text-soft">
             Category
           </label>
           <select
@@ -139,7 +139,7 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
       </div>
 
       <div>
-        <label htmlFor="description" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="description" className="block text-sm font-medium text-soft">
           Description
         </label>
         <input
@@ -160,14 +160,14 @@ export function ExpenseForm({ initial, onSubmit, onCancel }: ExpenseFormProps) {
           type="button"
           data-testid="expense-form-cancel"
           onClick={onCancel}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-soft hover:bg-sunken"
         >
           Cancel
         </button>
         <button
           type="submit"
           data-testid="expense-form-submit"
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+          className="rounded-lg bg-gradient-to-r from-accent-strong to-violet-strong px-4 py-2 text-sm font-semibold text-white shadow-sm hover:from-accent-deep"
         >
           {initial ? "Save changes" : "Add expense"}
         </button>

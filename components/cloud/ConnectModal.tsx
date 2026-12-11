@@ -54,21 +54,21 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
     <Modal title={`Connect ${info.label}`} onClose={guardedClose}>
       <div className="flex items-center gap-3">
         <ServiceBadge destination={destination} size="lg" />
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-soft">
           <span className="font-semibold">Expense Tracker</span> would like access to your {info.label} account.
         </p>
       </div>
 
-      <div className="mt-4 rounded-xl border border-slate-200 p-3">
-        <p className="text-xs font-medium text-slate-500">Signing in as</p>
-        <p className="text-sm font-medium text-slate-900">{DEMO_ACCOUNT}</p>
-        <p className="text-xs text-slate-500">A demo account</p>
+      <div className="mt-4 rounded-xl border border-line/60 p-3">
+        <p className="text-xs font-medium text-muted">Signing in as</p>
+        <p className="text-sm font-medium text-ink">{DEMO_ACCOUNT}</p>
+        <p className="text-xs text-muted">A demo account</p>
       </div>
 
-      <ul className="mt-4 space-y-1.5 text-sm text-slate-700">
+      <ul className="mt-4 space-y-1.5 text-sm text-soft">
         {permissions.map((p) => (
           <li key={p} className="flex gap-2">
-            <span className="text-emerald-600" aria-hidden="true">
+            <span className="text-ok" aria-hidden="true">
               &#10003;
             </span>
             {p}
@@ -76,7 +76,7 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
         ))}
       </ul>
 
-      <p className="mt-4 rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-900">
+      <p className="mt-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">
         Demo only: no password is needed and nothing is sent to {info.label}. Real integration needs a server and a
         registered app with {info.label}.
       </p>

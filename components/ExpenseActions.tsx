@@ -69,18 +69,18 @@ export function ExpenseActionsProvider({ children }: { children: React.ReactNode
 
       {dialog?.kind === "delete" && (
         <Modal title="Delete this expense?" onClose={close}>
-          <div className="flex items-start justify-between gap-3 text-sm text-slate-600">
+          <div className="flex items-start justify-between gap-3 text-sm text-soft">
             <p>
               {dialog.expense.description} &middot; {formatDate(dialog.expense.date)}
             </p>
             <ExpenseAmount expense={dialog.expense} />
           </div>
-          <p className="mt-2 text-sm text-slate-600">This cannot be undone.</p>
+          <p className="mt-2 text-sm text-soft">This cannot be undone.</p>
           <div className="mt-5 flex justify-end gap-2">
             <button
               type="button"
               onClick={close}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-line px-4 py-2 text-sm font-medium text-soft hover:bg-sunken"
             >
               Cancel
             </button>
@@ -92,7 +92,7 @@ export function ExpenseActionsProvider({ children }: { children: React.ReactNode
                 toast("Expense deleted");
                 close();
               }}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+              className="rounded-lg bg-danger-strong px-4 py-2 text-sm font-semibold text-white hover:bg-danger-deep"
             >
               Delete
             </button>

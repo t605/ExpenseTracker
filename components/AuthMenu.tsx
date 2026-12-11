@@ -11,7 +11,7 @@ export function AuthMenu() {
       <span
         data-testid="user-name"
         title={user.email}
-        className="hidden max-w-[10rem] truncate text-sm text-slate-600 md:inline"
+        className="hidden max-w-[10rem] truncate text-sm text-soft md:inline"
       >
         {user.name}
       </span>
@@ -19,12 +19,12 @@ export function AuthMenu() {
         type="button"
         data-testid="sign-out"
         onClick={signOut}
-        className="whitespace-nowrap rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        className="whitespace-nowrap rounded-lg border border-line px-3 py-2 text-sm font-medium text-soft hover:bg-sunken"
       >
         Sign out
       </button>
       {authError && (
-        <span role="alert" data-testid="auth-error" className="text-xs text-red-600">
+        <span role="alert" data-testid="auth-error" className="text-xs text-danger">
           {authError}
         </span>
       )}

@@ -17,12 +17,12 @@ export function SyncStatusBar() {
   return (
     <section
       aria-label="Sync status"
-      className="overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-5 text-white shadow-sm"
+      className="overflow-hidden rounded-2xl bg-gradient-to-br from-accent-strong via-accent-strong to-violet-strong p-5 text-white shadow-sm"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Export &amp; Share</h1>
-          <p className="mt-1 text-sm text-indigo-100">
+          <p className="mt-1 text-sm text-accent-soft">
             Send reports to your accountant, keep copies in the cloud, share a link. All demo: nothing leaves this
             device.
           </p>
@@ -33,20 +33,20 @@ export function SyncStatusBar() {
               <Spinner className="h-3.5 w-3.5" /> Syncing
             </span>
           ) : failedSinceOk ? (
-            <span className="inline-flex items-center gap-2 rounded-full bg-red-500/90 px-3 py-1 text-sm font-medium">
-              <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" /> Last export failed
+            <span className="inline-flex items-center gap-2 rounded-full bg-danger-strong/90 px-3 py-1 text-sm font-medium">
+              <span className="h-2 w-2 rounded-full bg-surface" aria-hidden="true" /> Last export failed
             </span>
           ) : lastOk ? (
-            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-400/20 px-3 py-1 text-sm font-medium">
-              <span className="h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" /> All synced
+            <span className="inline-flex items-center gap-2 rounded-full bg-ok/20 px-3 py-1 text-sm font-medium">
+              <span className="h-2 w-2 rounded-full bg-ok" aria-hidden="true" /> All synced
             </span>
           ) : (
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium">
-              <span className="h-2 w-2 rounded-full bg-white/70" aria-hidden="true" /> Nothing exported yet
+              <span className="h-2 w-2 rounded-full bg-surface/70" aria-hidden="true" /> Nothing exported yet
             </span>
           )}
           {lastOk && !activity && (
-            <p className="mt-1 text-xs text-indigo-100">Last successful export {timeAgo(lastOk.at)}</p>
+            <p className="mt-1 text-xs text-accent-soft">Last successful export {timeAgo(lastOk.at)}</p>
           )}
         </div>
       </div>
@@ -63,18 +63,18 @@ export function SyncStatusBar() {
             aria-label="Export progress"
           >
             <div
-              className="h-full rounded-full bg-white transition-all duration-500"
+              className="h-full rounded-full bg-surface transition-all duration-500"
               style={{ width: `${((activity.index + 1) / activity.steps.length) * 100}%` }}
             />
           </div>
-          <p className="mt-1.5 text-xs text-indigo-100">
+          <p className="mt-1.5 text-xs text-accent-soft">
             {activity.steps[activity.index]}
             {activity.trigger !== "manual" && " (scheduled)"}
           </p>
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-indigo-100">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-accent-soft">
         <span className="flex items-center gap-2">
           {state.connections.length === 0 ? (
             "No services connected"
@@ -85,7 +85,7 @@ export function SyncStatusBar() {
                   <span
                     key={c.destination}
                     title={DESTINATIONS[c.destination].label}
-                    className="rounded-xl ring-2 ring-indigo-600"
+                    className="rounded-xl ring-2 ring-accent"
                   >
                     <ServiceBadge destination={c.destination} size="sm" />
                   </span>

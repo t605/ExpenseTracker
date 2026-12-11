@@ -10,7 +10,7 @@ import { useCurrency } from "./CurrencyProvider";
 export function CategoryChart({ expenses }: { expenses: Expense[] }) {
   const { formatMoney } = useCurrency();
   const data = categoryTotals(expenses);
-  if (data.length === 0) return <p className="text-sm text-slate-500">No spending to show yet.</p>;
+  if (data.length === 0) return <p className="text-sm text-muted">No spending to show yet.</p>;
 
   const radius = 15.9155; // circumference = 100, so dash lengths are percentages
   let offset = 25; // start at 12 o'clock
@@ -18,7 +18,7 @@ export function CategoryChart({ expenses }: { expenses: Expense[] }) {
   return (
     <div className="flex flex-col items-center gap-6 sm:flex-row">
       <svg viewBox="0 0 42 42" className="h-40 w-40 shrink-0" role="img" aria-label="Spending by category">
-        <circle cx="21" cy="21" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="6" />
+        <circle cx="21" cy="21" r={radius} fill="none" stroke="rgb(var(--c-glass))" strokeWidth="6" />
         {data.map((d) => {
           const pct = d.share * 100;
           const circle = (
@@ -49,8 +49,8 @@ export function CategoryChart({ expenses }: { expenses: Expense[] }) {
               />
               {d.category}
             </span>
-            <span className="text-slate-600">
-              {formatMoney(d.cents)} <span className="text-slate-400">&middot; {Math.round(d.share * 100)}%</span>
+            <span className="text-soft">
+              {formatMoney(d.cents)} <span className="text-muted">&middot; {Math.round(d.share * 100)}%</span>
             </span>
           </li>
         ))}
@@ -70,9 +70,9 @@ export function MonthlyChart({ expenses, now }: { expenses: Expense[]; now: Date
       <div className="flex h-44 items-end gap-2 sm:gap-4" role="img" aria-label="Spending per month, last six months">
         {months.map((m) => (
           <div key={m.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-[10px] text-slate-500 sm:text-xs">{m.cents > 0 ? formatMoney(m.cents) : ""}</span>
+            <span className="text-[10px] text-muted sm:text-xs">{m.cents > 0 ? formatMoney(m.cents) : ""}</span>
             <div
-              className="w-full rounded-t-md bg-indigo-500"
+              className="w-full rounded-t-md bg-accent"
               style={{ height: `${Math.max((m.cents / max) * 100, m.cents > 0 ? 3 : 0)}%` }}
             />
           </div>
@@ -80,7 +80,7 @@ export function MonthlyChart({ expenses, now }: { expenses: Expense[]; now: Date
       </div>
       <div className="mt-2 flex gap-2 sm:gap-4">
         {months.map((m) => (
-          <span key={m.key} className="flex-1 text-center text-xs text-slate-500">
+          <span key={m.key} className="flex-1 text-center text-xs text-muted">
             {monthLabel(m.key)}
           </span>
         ))}

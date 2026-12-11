@@ -19,8 +19,8 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
-      {title && <h2 className="mb-4 text-sm font-semibold text-slate-900">{title}</h2>}
+    <section className={`rounded-2xl border border-line/60 bg-surface p-5 shadow-sm ${className}`}>
+      {title && <h2 className="mb-4 text-sm font-semibold text-ink">{title}</h2>}
       {children}
     </section>
   );
@@ -31,10 +31,10 @@ export function LoadingState({ label = "Loading your expenses..." }: { label?: s
     <div role="status" className="space-y-4" aria-label={label}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-24 animate-pulse rounded-2xl bg-slate-200" />
+          <div key={i} className="h-24 animate-pulse rounded-2xl bg-glass" />
         ))}
       </div>
-      <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />
+      <div className="h-64 animate-pulse rounded-2xl bg-glass" />
       <span className="sr-only">{label}</span>
     </div>
   );
