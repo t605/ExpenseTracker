@@ -6,6 +6,7 @@ import {
   orderBy,
   query,
   setDoc,
+  writeBatch,
   type Firestore,
   type Unsubscribe,
 } from "firebase/firestore";
@@ -48,4 +49,18 @@ export function saveExpenseDoc(db: Firestore, uid: string, expense: StoredExpens
 
 export function deleteExpenseDoc(db: Firestore, uid: string, id: string): Promise<void> {
   return deleteDoc(doc(db, expensesCollectionPath(uid), id));
+}
+
+/** Firestore accepts at most 500 writes in one batch; smaller batches keep each request light. */
+const BATCH_SIZE = 400;
+
+/** Saves many expenses (an imported backup) in batches. Resolves once every batch is written. */
+export async function saveExpenseDocs(db: Firestore, uid: string, expenses: StoredExpense[]): Promise<void> {
+  for (let i = 0; i < expenses.length; i += BATCH_SIZE) {
+    const batch = writeBatch(db);
+    for (const expense of expenses.slice(i, i + BATCH_SIZE)) {
+      batch.set(doc(db, expensesCollectionPath(uid), expense.id), toFirestoreData(expense));
+    }
+    await batch.commit();
+  }
 }

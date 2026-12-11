@@ -9,7 +9,7 @@ import { toDisplayExpenses } from "@/lib/display";
 import { useCurrency } from "./CurrencyProvider";
 import { useAuth } from "./AuthProvider";
 import { getFirebase } from "@/lib/firebase/client";
-import { deleteExpenseDoc, saveExpenseDoc, subscribeToExpenses } from "@/lib/firebase/expenses";
+import { deleteExpenseDoc, saveExpenseDoc, saveExpenseDocs, subscribeToExpenses } from "@/lib/firebase/expenses";
 
 /** A checked form value plus the currency it was entered in. */
 export type ExpenseInput = ValidExpense & { currency: Currency };
@@ -36,6 +36,10 @@ interface ExpensesContextValue {
   addExpense: (value: ExpenseInput) => void;
   updateExpense: (id: string, value: ExpenseInput) => void;
   deleteExpense: (id: string) => void;
+  /** The saved records exactly as entered (original amount and currency), for the JSON backup. */
+  savedExpenses: StoredExpense[];
+  /** Adds records from a JSON backup. Ones whose id is already saved are skipped. Rejects when saving fails. */
+  importExpenses: (expenses: StoredExpense[]) => Promise<void>;
 }
 
 const ExpensesContext = createContext<ExpensesContextValue | null>(null);
@@ -147,6 +151,25 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
     [local, writeCloud],
   );
 
+  const importExpenses = useCallback(
+    async (incoming: StoredExpense[]) => {
+      const known = new Set(recordsRef.current.map((e) => e.id));
+      const fresh = incoming.filter((e) => !known.has(e.id));
+      if (fresh.length === 0) return;
+      if (local) {
+        setRecords((prev) => {
+          const ids = new Set(prev.map((e) => e.id));
+          return [...fresh.filter((e) => !ids.has(e.id)), ...prev];
+        });
+        return;
+      }
+      const fb = getFirebase();
+      if (!fb || !uid) throw new Error("Not signed in");
+      await saveExpenseDocs(fb.db, uid, fresh);
+    },
+    [local, uid],
+  );
+
   const dismissOldDataNotice = useCallback(() => setOldDataRemoved(false), []);
 
   const allExpenses = useMemo(() => toDisplayExpenses(records, currency, rates), [records, currency, rates]);
@@ -165,8 +188,12 @@ export function ExpensesProvider({ children }: { children: React.ReactNode }) {
       addExpense,
       updateExpense,
       deleteExpense,
+      savedExpenses: records,
+      importExpenses,
     }),
     [
+      records,
+      importExpenses,
       local,
       expenses,
       allExpenses,
