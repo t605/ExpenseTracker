@@ -20,6 +20,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       # Public web settings: Settings > Secrets and variables > Actions > Variables (names as in .env.example).
       NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
@@ -52,8 +53,18 @@ jobs:
             exit 1
           fi
           KEY_FILE="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$KEY_FILE"' EXIT
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$KEY_FILE"
+          # Check the key's shape without printing any of it.
+          if ! jq -e 'type == "object" and .type == "service_account" and (.private_key | type == "string") and (.client_email | type == "string")' "$KEY_FILE" > /dev/null 2>&1; then
+            echo "::error::FIREBASE_SERVICE_ACCOUNT is not a service account key file. Paste the whole downloaded .json file into the secret exactly as it is: starting with { and ending with }, with no added quotes or \\n."
+            exit 1
+          fi
+          KEY_PROJECT="$(jq -r '.project_id // ""' "$KEY_FILE")"
+          if [ "$KEY_PROJECT" != "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" ]; then
+            echo "::error::The key belongs to project '$KEY_PROJECT', but NEXT_PUBLIC_FIREBASE_PROJECT_ID is '$NEXT_PUBLIC_FIREBASE_PROJECT_ID'. Make a key in the same Firebase project."
+            exit 1
+          fi
           export GOOGLE_APPLICATION_CREDENTIALS="$KEY_FILE"
           npx -y firebase-tools@15 deploy --only hosting,firestore:rules \
             --project "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" --non-interactive
-          rm -f "$KEY_FILE"
