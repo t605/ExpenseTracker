@@ -13,6 +13,16 @@ import type {
 
 export const CLOUD_STORAGE_KEY = "expense-tracker:cloud:v1";
 
+/**
+ * Where the export and sharing settings of one person are kept in this browser.
+ * "local" (no Firebase, no accounts) keeps the old key. A signed-in user gets a key of their own,
+ * so two people who sign in on the same browser never see each other's connections, schedules,
+ * history or share links.
+ */
+export function cloudStorageKey(owner: string): string {
+  return owner === "local" ? CLOUD_STORAGE_KEY : `${CLOUD_STORAGE_KEY}:${owner}`;
+}
+
 export const EMPTY_CLOUD_STATE: CloudState = { connections: [], schedules: [], history: [], shares: [] };
 
 export const MAX_HISTORY = 100;
