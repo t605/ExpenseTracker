@@ -37,12 +37,13 @@ interface ExportTabProps {
 export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
   const { expenses } = useExpenses();
   const { currency } = useCurrency();
-  const { state, activity, runExport } = useCloud();
+  const { state, activity, runExport, prepareExport } = useCloud();
 
   const [template, setTemplate] = useState<TemplateId>(preset?.template ?? "full");
   const [destination, setDestination] = useState<DestinationId>(preset?.destination ?? "download");
   const [recipient, setRecipient] = useState("");
   const [message, setMessage] = useState("");
+  const [accessError, setAccessError] = useState<string | null>(null);
   const [sheetName, setSheetName] = useState("");
   const [folder, setFolder] = useState("");
   const [running, setRunning] = useState(false);
@@ -74,6 +75,10 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
     setResult(null);
     setRunning(true);
     try {
+      // Google Drive: ask Google for access first when it has expired (opens Google's window from this click).
+      const problem = await prepareExport(destination);
+      setAccessError(problem);
+      if (problem) return;
       setResult(
         await runExport({
           template,
@@ -347,6 +352,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
             <div>
               <button
                 type="button"
+                data-testid="export-run"
                 onClick={() => void send()}
                 disabled={Boolean(blocker) || running}
                 className={`${primaryButton} w-full`}
@@ -360,6 +366,11 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                 )}
               </button>
               {blocker && <p className="mt-1.5 text-center text-xs text-muted">{blocker}</p>}
+              {accessError && !blocker && (
+                <p role="alert" data-testid="export-access-error" className="mt-2 text-center text-xs text-danger-soft">
+                  {accessError}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -387,7 +398,13 @@ function ResultCard({
       className={`rounded-2xl border p-4 shadow-sm ${ok ? "border-ok/40 bg-ok/10" : "border-danger/40 bg-danger/10"}`}
     >
       <p className={`text-sm font-semibold ${ok ? "text-ok-soft" : "text-danger-soft"}`}>
-        {ok ? (info.kind === "local" ? "File saved" : `Done: ${info.label} (simulated)`) : "Export failed"}
+        {ok
+          ? info.kind === "local"
+            ? "File saved"
+            : info.real
+              ? `Done: saved to ${info.label}`
+              : `Done: ${info.label} (simulated)`
+          : "Export failed"}
       </p>
       {ok ? (
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-ok-soft">

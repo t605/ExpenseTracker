@@ -35,8 +35,10 @@ export interface DestinationInfo {
   /** Badge colour (Tailwind classes, written out in full so Tailwind finds them). */
   badge: string;
   initial: string;
-  /** Needs a (simulated) connection before it can be used. */
+  /** Needs a connection before it can be used (simulated, except for Google Drive). */
   needsConnection: boolean;
+  /** True when the destination really delivers (download, Google Drive); the others are still demos. */
+  real: boolean;
   defaultFolder: string;
 }
 
@@ -51,6 +53,7 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     badge: "bg-glass text-white",
     initial: "↓",
     needsConnection: false,
+    real: true,
     defaultFolder: "",
   },
   email: {
@@ -61,6 +64,7 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     badge: "bg-rose-500 text-white",
     initial: "@",
     needsConnection: false,
+    real: false,
     defaultFolder: "",
   },
   sheets: {
@@ -71,16 +75,18 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     badge: "bg-ok-strong text-white",
     initial: "S",
     needsConnection: true,
+    real: false,
     defaultFolder: "My Drive",
   },
   gdrive: {
     id: "gdrive",
     label: "Google Drive",
     kind: "storage",
-    blurb: "Uploads the CSV file to a folder (simulated).",
+    blurb: "Uploads the CSV file to a folder in your Google Drive. The app sees only the files it creates.",
     badge: "bg-amber-600 text-white",
     initial: "G",
     needsConnection: true,
+    real: true,
     defaultFolder: "/Expense Tracker",
   },
   dropbox: {
@@ -91,6 +97,7 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     badge: "bg-blue-600 text-white",
     initial: "D",
     needsConnection: true,
+    real: false,
     defaultFolder: "/Apps/Expense Tracker",
   },
   onedrive: {
@@ -101,6 +108,7 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     badge: "bg-sky-600 text-white",
     initial: "O",
     needsConnection: true,
+    real: false,
     defaultFolder: "/Documents/Expenses",
   },
 };

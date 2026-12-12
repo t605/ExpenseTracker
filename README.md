@@ -42,12 +42,19 @@ Only part of it is real, and the page says so:
 
 | Real | Simulated (demo only) |
 | --- | --- |
-| Download to your device, the report numbers, SHA-256 fingerprints, share links, QR codes | Email, Google Sheets, Google Drive, Dropbox and OneDrive: no email is sent, no service is contacted, no sign-in happens |
+| Download to your device, Google Drive upload, the report numbers, SHA-256 fingerprints, share links, QR codes | Email, Google Sheets, Dropbox and OneDrive: no email is sent, no service is contacted, no sign-in happens |
 
 Share links work without a server: the report is packed into the part of the link after `#`, which browsers
 never send over the network. This means anyone who has the link can read the report, a link cannot be recalled,
 and the expiry date is checked only by the page that opens the link. Schedules run while the app is open and
 catch up when you open it again; a web page cannot run in the background.
+
+**Google Drive (real, stage 4b).** Connecting opens Google's own window, for the Google account you signed in with.
+The app asks only for the `drive.file` permission: it can see and change only the files and folders it creates
+(by default the folder `Expense Tracker`), never the rest of your Drive. The access lasts about an hour and is kept
+in memory only, so Google asks again after a reload or an hour; a scheduled export to Drive fails with a clear
+message when the access has expired. Setup (once, in the Google Cloud console of the Firebase project): turn on the
+Google Drive API, and add the `.../auth/drive.file` scope to the OAuth consent screen (Data access).
 
 ## Run it on your computer
 

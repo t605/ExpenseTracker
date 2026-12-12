@@ -6,6 +6,7 @@ import type { DestinationId } from "@/lib/cloud/types";
 import { Modal } from "../Modal";
 import { useToast } from "../Toasts";
 import { useCloud } from "./CloudProvider";
+import { useAuth } from "../AuthProvider";
 import { ServiceBadge, Spinner, primaryButton, secondaryButton } from "./ui";
 
 const PERMISSIONS: Record<string, string[]> = {
@@ -22,15 +23,18 @@ const PERMISSIONS: Record<string, string[]> = {
 };
 
 /**
- * A pretend consent screen. There is no real sign-in: no password is asked for, nothing is requested
- * from any service, and the "account" is a fixed demo name.
+ * The connect dialog. For Google Drive it is real: "Allow access" opens Google's own window, where the user
+ * allows access to the files this app creates. For the other services it is still a pretend consent screen:
+ * no password is asked for, nothing is requested from any service, and the "account" is a fixed demo name.
  */
 export function ConnectModal({ destination, onClose }: { destination: DestinationId; onClose: () => void }) {
   const { connect } = useCloud();
+  const { user } = useAuth();
   const toast = useToast();
   const info = DESTINATIONS[destination];
   const [authorizing, setAuthorizing] = useState(false);
   const authorizingRef = useRef(false);
+  const [error, setError] = useState<string | null>(null);
 
   // The dialog must not close in the middle of "authorizing".
   const guardedClose = useCallback(() => {
@@ -38,6 +42,10 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
   }, [onClose]);
 
   function allow() {
+    if (info.real) {
+      void allowReal();
+      return;
+    }
     authorizingRef.current = true;
     setAuthorizing(true);
     window.setTimeout(() => {
@@ -46,6 +54,22 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
       authorizingRef.current = false;
       onClose();
     }, 1300);
+  }
+
+  // Google Drive: Google's window opens at once (straight from the click, or the browser would block it).
+  async function allowReal() {
+    setError(null);
+    authorizingRef.current = true;
+    setAuthorizing(true);
+    const problem = await connect(destination);
+    authorizingRef.current = false;
+    setAuthorizing(false);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    toast(`${info.label} connected`);
+    onClose();
   }
 
   const permissions = PERMISSIONS[info.kind === "sheets" ? "sheets" : "storage"];
@@ -61,8 +85,10 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
 
       <div className="mt-4 rounded-xl border border-line/60 p-3">
         <p className="text-xs font-medium text-muted">Signing in as</p>
-        <p className="text-sm font-medium text-ink">{DEMO_ACCOUNT}</p>
-        <p className="text-xs text-muted">A demo account</p>
+        <p className="text-sm font-medium text-ink" data-testid="connect-account">
+          {info.real ? (user?.email ?? "Your Google account") : DEMO_ACCOUNT}
+        </p>
+        <p className="text-xs text-muted">{info.real ? "The Google account you signed in with" : "A demo account"}</p>
       </div>
 
       <ul className="mt-4 space-y-1.5 text-sm text-soft">
@@ -76,10 +102,27 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
         ))}
       </ul>
 
-      <p className="mt-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">
-        Demo only: no password is needed and nothing is sent to {info.label}. Real integration needs a server and a
-        registered app with {info.label}.
-      </p>
+      {info.real ? (
+        <p className="mt-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">
+          A Google window opens next. Allow access there. The access lasts about an hour and is never saved, so Google
+          may ask again later. You can remove it any time in your Google Account, under Security, Third-party apps.
+        </p>
+      ) : (
+        <p className="mt-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">
+          Demo only: no password is needed and nothing is sent to {info.label}. Real integration needs a server and a
+          registered app with {info.label}.
+        </p>
+      )}
+
+      {error && (
+        <p
+          role="alert"
+          data-testid="connect-error"
+          className="mt-3 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger-soft"
+        >
+          {error}
+        </p>
+      )}
 
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={guardedClose} disabled={authorizing} className={secondaryButton}>

@@ -23,8 +23,8 @@ export function SyncStatusBar() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Export &amp; Share</h1>
           <p className="mt-1 text-sm text-accent-soft">
-            Send reports to your accountant, keep copies in the cloud, share a link. All demo: nothing leaves this
-            device.
+            Send reports to your accountant, keep copies in the cloud, share a link. Downloads and Google Drive are
+            real; email, Google Sheets, Dropbox and OneDrive are still demos.
           </p>
         </div>
         <div role="status" aria-live="polite" className="text-right">
@@ -101,7 +101,7 @@ export function SyncStatusBar() {
         <span>
           {state.history.length} export{state.history.length === 1 ? "" : "s"} in history
         </span>
-        <StatusPill tone="indigo">Demo mode</StatusPill>
+        <StatusPill tone="indigo">Partly demo</StatusPill>
       </div>
     </section>
   );
