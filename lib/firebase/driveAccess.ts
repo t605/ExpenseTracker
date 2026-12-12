@@ -28,13 +28,13 @@ export function forgetDriveAccess(): void {
   current = null;
 }
 
-export function driveAccessError(error: unknown): string {
+export function driveAccessError(error: unknown, service = "Google Drive"): string {
   const code = (error as { code?: string } | null)?.code ?? "";
   switch (code) {
     case "auth/popup-closed-by-user":
     case "auth/cancelled-popup-request":
     case "auth/user-cancelled":
-      return "Google Drive was not connected: the Google window was closed before access was allowed.";
+      return `${service} was not connected: the Google window was closed before access was allowed.`;
     case "auth/popup-blocked":
       return "The browser blocked the Google window. Allow pop-ups for this site and try again.";
     case "auth/user-mismatch":
@@ -42,9 +42,9 @@ export function driveAccessError(error: unknown): string {
     case "auth/network-request-failed":
       return "Could not reach Google. Check the connection and try again.";
     case "app/not-signed-in":
-      return "Google Drive needs you to be signed in with Google. Sign in at the top of the page first.";
+      return `${service} needs you to be signed in with Google. Sign in at the top of the page first.`;
     default:
-      return `Google Drive could not be connected. Please try again.${code ? ` (${code})` : ""}`;
+      return `${service} could not be connected. Please try again.${code ? ` (${code})` : ""}`;
   }
 }
 

@@ -4,8 +4,11 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "./AuthProvider";
 import { LoadingState } from "./ui";
 
-/** Pages anyone can open without signing in (a shared report carries its own data in the link). */
-const PUBLIC_PATHS = ["/shared"];
+/**
+ * Pages anyone can open without signing in: a shared report carries its own data in the link, and the sign-in
+ * window of Microsoft or Dropbox comes back to /oauth-callback, which only hands a code over and closes.
+ */
+const PUBLIC_PATHS = ["/shared", "/oauth-callback"];
 
 /** When Firebase is set up, the pages show only after signing in with Google. */
 export function AuthGate({ children }: { children: React.ReactNode }) {
