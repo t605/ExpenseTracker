@@ -53,6 +53,7 @@ import {
 import { DriveError, expiredMessage, uploadToDrive } from "@/lib/drive";
 import { createSpreadsheet } from "@/lib/sheets";
 import { uploadToOneDrive } from "@/lib/onedrive";
+import { uploadToDropbox } from "@/lib/dropbox";
 import { accessExpiry, currentAccess, forgetAccess, saveAccess, type ProviderId } from "@/lib/oauth/access";
 import { openSignInWindow, runPkceLogin, SignInError } from "@/lib/oauth/popup";
 import { isOAuthDestination, OAUTH_PROVIDERS } from "@/lib/oauth/providers";
@@ -82,12 +83,12 @@ interface CloudValue {
   state: CloudState;
   activity: Activity | null;
   /**
-   * Demo services connect at once. Google Drive and Sheets open Google's window, OneDrive opens Microsoft's.
+   * Demo services connect at once. Google Drive and Sheets open Google's window, OneDrive Microsoft's, Dropbox its own.
    * Returns an error message, or null.
    */
   connect: (destination: DestinationId) => Promise<string | null>;
   /**
-   * Before a real upload: makes sure there is a fresh access (opens the Google or Microsoft window when needed).
+   * Before a real upload: makes sure there is a fresh access (opens the Google, Microsoft or Dropbox window when needed).
    * Call it straight from the click. Returns an error message, or null when the export can go ahead.
    */
   prepareExport: (destination: DestinationId) => Promise<string | null>;
@@ -235,7 +236,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
   );
 
   /**
-   * OneDrive (and later Dropbox): opens the service's own sign-in window. Must run straight from a click:
+   * OneDrive and Dropbox: open the service's own sign-in window. Must run straight from a click:
    * the window is opened before the first await, or the browser would block it.
    */
   const askForOAuth = useCallback(
@@ -406,6 +407,18 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
           });
           link = file.webUrl;
           detail = `${file.location.replace(/\/+$/, "")}/${file.name}`;
+          setActivity((a) => (a ? { ...a, index: 1 } : a));
+        } else if (request.destination === "dropbox") {
+          const access = currentAccess("dropbox", ownerRef.current);
+          if (!access) throw new DriveError(expiredMessage(info.label), true);
+          setActivity({
+            title: `${report.title} to ${info.label}`,
+            steps: [`Uploading to ${folder}`, "Saved in Dropbox"],
+            index: 0,
+            trigger: request.trigger,
+          });
+          const file = await uploadToDropbox({ token: access.token, folder, filename, content: "\uFEFF" + csv });
+          detail = `Dropbox app folder${file.path}`;
           setActivity((a) => (a ? { ...a, index: 1 } : a));
         } else {
           setActivity({

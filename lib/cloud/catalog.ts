@@ -37,7 +37,7 @@ export interface DestinationInfo {
   initial: string;
   /** Needs a connection before it can be used (simulated for the demo services). */
   needsConnection: boolean;
-  /** True when the destination really delivers (download, Google Drive, Sheets, OneDrive); the others are still demos. */
+  /** True when the destination really delivers (download, Google, OneDrive, Dropbox); email is still a demo. */
   real: boolean;
   defaultFolder: string;
   /** Shown under the folder field when the service keeps the app's files in a folder of its own. */
@@ -95,12 +95,14 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     id: "dropbox",
     label: "Dropbox",
     kind: "storage",
-    blurb: "Uploads the CSV file to a folder (simulated).",
+    blurb: "Uploads the CSV file to the app's own folder in your Dropbox.",
     badge: "bg-blue-600 text-white",
     initial: "D",
     needsConnection: true,
-    real: false,
-    defaultFolder: "/Apps/Expense Tracker",
+    real: true,
+    defaultFolder: "Reports",
+    folderHint:
+      "A folder inside the app's own folder in your Dropbox (Apps, then the app's name). The app cannot see anything outside it.",
   },
   onedrive: {
     id: "onedrive",

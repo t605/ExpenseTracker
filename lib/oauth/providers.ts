@@ -6,6 +6,7 @@ import {
   microsoftAuthorizeUrl,
   microsoftToken,
 } from "../onedrive";
+import { DROPBOX_APP_KEY, DROPBOX_NOT_SET_UP, dropboxAccount, dropboxAuthorizeUrl, dropboxToken } from "../dropbox";
 import type { ProviderId } from "./access";
 import type { PkceLogin } from "./popup";
 
@@ -29,6 +30,14 @@ export const OAUTH_PROVIDERS: Record<ProviderId, OAuthProvider> = {
     authorizeUrl: microsoftAuthorizeUrl,
     token: (login) => microsoftToken(login),
     account: (token) => microsoftAccount(token),
+  },
+  dropbox: {
+    service: "Dropbox",
+    clientId: DROPBOX_APP_KEY,
+    notSetUp: DROPBOX_NOT_SET_UP,
+    authorizeUrl: dropboxAuthorizeUrl,
+    token: (login) => dropboxToken(login),
+    account: (token) => dropboxAccount(token),
   },
 };
 

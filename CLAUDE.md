@@ -101,6 +101,12 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
   (workflow env + `.env.example`); empty = "not set up" message. `safeGoogleLink` became `safeFileLink` (also
   onedrive.live.com, 1drv.ms, *.sharepoint.com). Catalog: onedrive real, default folder `Reports`, new
   `folderHint`. New test ids: `oauth-callback`, `export-folder-hint`, `connection-folder-hint-<id>`.
+- **Dropbox export (stage 4e, 2026-12-12).** Same pop-up as OneDrive (`OAUTH_PROVIDERS.dropbox`). `lib/dropbox.ts`:
+  authorize `www.dropbox.com/oauth2/authorize` (`token_access_type=online`, scopes `files.content.write
+  account_info.read`), token `api.dropboxapi.com/oauth2/token`, account `users/get_current_account` (no body), upload
+  `content.dropboxapi.com/2/files/upload` with `Dropbox-API-Arg` `{path, mode:"add", autorename:true}` escaped to ASCII
+  (`dropboxApiArg`). App-folder app: paths are relative to `Apps/<app name>`, so no web link is stored. Env
+  `NEXT_PUBLIC_DROPBOX_APP_KEY`. Catalog: dropbox real, default folder `Reports`. Email is now the only demo.
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.
 - `components/` UI. `ExpensesProvider` (data), `ExpenseActions` (add/edit/delete dialogs), `Toasts`.
 - `lib/firebase/` config (env), client (starts Firebase, emulators), expenses (Firestore paths and reads/writes).

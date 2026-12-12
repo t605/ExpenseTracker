@@ -22,7 +22,7 @@ const PERMISSIONS: Record<string, string[]> = {
     "Nothing else: it cannot read your other files",
   ],
   appFolder: [
-    "Create files in its own folder (Apps/Expense Tracker)",
+    "Create files in its own app folder",
     "See your account's name and email",
     "Nothing else: it cannot see your other files",
   ],
@@ -31,7 +31,7 @@ const PERMISSIONS: Record<string, string[]> = {
 /**
  * The connect dialog. For Google Drive and Google Sheets it is real: "Allow access" opens Google's own window,
  * where the user allows access to the files this app creates (both share that one access). OneDrive is real too:
- * Microsoft's window opens, and the user picks any Microsoft account there. For the other services it is still a
+ * Microsoft's window opens, and the user picks any Microsoft account there (Dropbox works the same way). For the other services it is still a
  * pretend consent screen:
  * no password is asked for, nothing is requested from any service, and the "account" is a fixed demo name.
  */
@@ -64,7 +64,7 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
     }, 1300);
   }
 
-  // Google Drive / Sheets / OneDrive: the sign-in window opens at once (straight from the click, or the browser would block it).
+  // Google Drive / Sheets / OneDrive / Dropbox: the sign-in window opens at once (straight from the click, or the browser would block it).
   async function allowReal() {
     setError(null);
     authorizingRef.current = true;
