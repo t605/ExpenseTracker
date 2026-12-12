@@ -99,7 +99,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
     info.kind === "local"
       ? "Download CSV"
       : info.kind === "email"
-        ? "Send email"
+        ? "Open email"
         : info.kind === "sheets"
           ? "Create spreadsheet"
           : `Upload to ${info.label}`;
@@ -226,8 +226,8 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                     className={fieldClass}
                   />
                   <p className="mt-1 text-xs text-muted">
-                    Simulated: no email is sent. Try{" "}
-                    <code className="rounded bg-elevated px-1">bounce@fail.example</code> to see a failed delivery.
+                    Opens a ready email in your mail program and saves the CSV to your Downloads folder. Attach the file
+                    there and press Send. Expense Tracker sends nothing by itself.
                   </p>
                 </div>
                 <div>
@@ -253,6 +253,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                 </label>
                 <input
                   id="sheet"
+                  data-testid="export-sheet-name"
                   type="text"
                   maxLength={80}
                   placeholder={report.title}
@@ -260,6 +261,9 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                   onChange={(e) => setSheetName(e.target.value)}
                   className={fieldClass}
                 />
+                <p className="mt-1 text-xs text-muted">
+                  A new spreadsheet is made every time, in the folder set under Connections.
+                </p>
               </div>
             )}
             {info.kind === "storage" && (
@@ -277,6 +281,11 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                   className={fieldClass}
                 />
                 <p className="mt-1 text-xs text-muted">Leave empty to use the folder set for this connection.</p>
+                {info.folderHint && (
+                  <p data-testid="export-folder-hint" className="mt-1 text-xs text-muted">
+                    {info.folderHint}
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -401,9 +410,11 @@ function ResultCard({
         {ok
           ? info.kind === "local"
             ? "File saved"
-            : info.real
-              ? `Done: saved to ${info.label}`
-              : `Done: ${info.label} (simulated)`
+            : info.kind === "email"
+              ? "Email opened: attach the file and send it"
+              : info.real
+                ? `Done: saved to ${info.label}`
+                : `Done: ${info.label} (simulated)`
           : "Export failed"}
       </p>
       {ok ? (
@@ -430,6 +441,17 @@ function ResultCard({
         <p className="mt-1 text-sm text-danger-soft">{entry.error}</p>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
+        {ok && entry.link && (
+          <a
+            href={entry.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="export-open-link"
+            className={secondaryButton}
+          >
+            {entry.destination === "sheets" ? "Open spreadsheet" : `Open in ${info.label}`}
+          </a>
+        )}
         {ok && (
           <button type="button" onClick={() => onGoTo("share")} className={secondaryButton}>
             Create a share link

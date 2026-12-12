@@ -42,7 +42,7 @@ Only part of it is real, and the page says so:
 
 | Real | Simulated (demo only) |
 | --- | --- |
-| Download to your device, Google Drive upload, the report numbers, SHA-256 fingerprints, share links, QR codes | Email, Google Sheets, Dropbox and OneDrive: no email is sent, no service is contacted, no sign-in happens |
+| Download to your device, email through your own mail program, Google Drive upload, Google Sheets, OneDrive and Dropbox uploads, the report numbers, SHA-256 fingerprints, share links, QR codes | Nothing: since stage 4f every destination is real |
 
 Share links work without a server: the report is packed into the part of the link after `#`, which browsers
 never send over the network. This means anyone who has the link can read the report, a link cannot be recalled,
@@ -55,6 +55,39 @@ The app asks only for the `drive.file` permission: it can see and change only th
 in memory only, so Google asks again after a reload or an hour; a scheduled export to Drive fails with a clear
 message when the access has expired. Setup (once, in the Google Cloud console of the Firebase project): turn on the
 Google Drive API, and add the `.../auth/drive.file` scope to the OAuth consent screen (Data access).
+
+**Google Sheets (real, stage 4c).** Each export creates a new Google spreadsheet with the report: a bold, frozen
+header row, amounts as real numbers (so the sheet can add them up) and a bold totals row. Text is always written
+as plain text, never as a formula. The spreadsheet is then moved into the folder set under Connections (by default
+`Expense Tracker`; `My Drive` leaves it at the top of your Drive). It uses the same Google access and the same
+`drive.file` permission as Google Drive, so the app still sees only the files it creates. Extra setup: turn on the
+Google Sheets API in the same Google Cloud project.
+
+**OneDrive (real, stage 4d).** "Connect" opens Microsoft's own sign-in window, where you can pick any Microsoft
+account (personal or work). The app asks only for `Files.ReadWrite.AppFolder` and `User.Read`: it gets one folder of
+its own, `Apps/Expense Tracker` in your OneDrive, and cannot see anything outside it. The folder set under
+Connections (by default `Reports`) is created inside that app folder. The sign-in uses the standard PKCE flow for web
+apps, so there is no server and no secret; the access token lasts about an hour and is kept in memory only. Setup:
+register an app in Microsoft Entra (account types: any organizational directory and personal Microsoft accounts;
+platform "Single-page application" with the redirect addresses `https://<your site>/oauth-callback` and
+`http://localhost:3000/oauth-callback`; API permissions `Files.ReadWrite.AppFolder` and `User.Read`), then put its
+"Application (client) ID" in `NEXT_PUBLIC_MS_CLIENT_ID` (`.env.local`, and a repository variable for the deploy).
+
+**Dropbox (real, stage 4e).** Works the same way as OneDrive: Dropbox's own window, the PKCE flow with no server and
+no secret, a short-lived token kept in memory only. The Dropbox app is an "App folder" app, so files go to
+`Apps/<app name>` in your Dropbox (the folder under Connections, `Reports` by default, is created inside it) and the
+app cannot see anything else. Setup: create an app in the Dropbox App Console (Scoped access, App folder), turn on
+the permissions `files.content.write` and `account_info.read`, add the redirect addresses
+`https://<your site>/oauth-callback` and `http://localhost:3000/oauth-callback`, then put its "App key" in
+`NEXT_PUBLIC_DROPBOX_APP_KEY`. The app secret is never used. While the Dropbox app is in development mode, only the
+first 500 accounts can connect; that is plenty for personal use.
+
+**Email (real, stage 4f).** There is no server, so the app does not send email itself. "Open email" saves the CSV to
+your Downloads folder and opens a ready email in your own mail program (a `mailto:` link with the address, the
+subject and a short text). A `mailto:` link cannot carry a file, so you attach the CSV and press Send there. Because
+it needs a click, email is no longer offered for schedules; an email schedule saved earlier still works with
+"Run now", and an automatic run is recorded as failed with the reason. If nothing opens, your computer has no
+default mail program set up.
 
 ## Run it on your computer
 

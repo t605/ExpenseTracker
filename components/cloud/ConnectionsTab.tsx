@@ -16,8 +16,9 @@ export function ConnectionsTab({ onConnect }: { onConnect: (destination: Destina
   return (
     <div className="space-y-4">
       <p className="text-sm text-soft">
-        Connect a service once, then send any report to it, or let a schedule do it. Google Drive is real: it uses the
-        Google account you signed in with. The other connections are still demos: nothing is sent to those services.
+        Connect a service once, then send any report to it, or let a schedule do it. Google Drive and Google Sheets are
+        real and use the Google account you signed in with. OneDrive and Dropbox are real and use the account you choose
+        in their own window. Email needs no connection: it opens your own mail program from the Export tab.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {CONNECTABLE.map((id) => {
@@ -90,6 +91,11 @@ export function ConnectionsTab({ onConnect }: { onConnect: (destination: Destina
                       onChange={(e) => setFolder(id, e.target.value)}
                       className={fieldClass}
                     />
+                    {info.folderHint && (
+                      <p data-testid={`connection-folder-hint-${id}`} className="mt-1 text-xs text-muted">
+                        {info.folderHint}
+                      </p>
+                    )}
                   </div>
                   {confirming === id ? (
                     <div className="flex flex-wrap items-center gap-2 rounded-lg bg-danger/10 p-2 text-xs text-danger-soft">

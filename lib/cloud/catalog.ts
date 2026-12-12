@@ -35,11 +35,13 @@ export interface DestinationInfo {
   /** Badge colour (Tailwind classes, written out in full so Tailwind finds them). */
   badge: string;
   initial: string;
-  /** Needs a connection before it can be used (simulated, except for Google Drive). */
+  /** Needs a connection before it can be used (simulated for the demo services). */
   needsConnection: boolean;
-  /** True when the destination really delivers (download, Google Drive); the others are still demos. */
+  /** True when the destination really delivers (download, Google, OneDrive, Dropbox, email through the mail program). */
   real: boolean;
   defaultFolder: string;
+  /** Shown under the folder field when the service keeps the app's files in a folder of its own. */
+  folderHint?: string;
 }
 
 export const DESTINATION_ORDER: DestinationId[] = ["download", "email", "sheets", "gdrive", "dropbox", "onedrive"];
@@ -60,23 +62,23 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     id: "email",
     label: "Email",
     kind: "email",
-    blurb: "Sends the report as an attachment (simulated).",
+    blurb: "Opens a ready email in your mail program; the CSV is saved for you to attach.",
     badge: "bg-rose-500 text-white",
     initial: "@",
     needsConnection: false,
-    real: false,
+    real: true,
     defaultFolder: "",
   },
   sheets: {
     id: "sheets",
     label: "Google Sheets",
     kind: "sheets",
-    blurb: "Creates a spreadsheet with the rows (simulated).",
+    blurb: "Creates a Google spreadsheet with the report in your Google Drive. The app sees only the files it creates.",
     badge: "bg-ok-strong text-white",
     initial: "S",
     needsConnection: true,
-    real: false,
-    defaultFolder: "My Drive",
+    real: true,
+    defaultFolder: "Expense Tracker",
   },
   gdrive: {
     id: "gdrive",
@@ -93,28 +95,37 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     id: "dropbox",
     label: "Dropbox",
     kind: "storage",
-    blurb: "Uploads the CSV file to a folder (simulated).",
+    blurb: "Uploads the CSV file to the app's own folder in your Dropbox.",
     badge: "bg-blue-600 text-white",
     initial: "D",
     needsConnection: true,
-    real: false,
-    defaultFolder: "/Apps/Expense Tracker",
+    real: true,
+    defaultFolder: "Reports",
+    folderHint:
+      "A folder inside the app's own folder in your Dropbox (Apps, then the app's name). The app cannot see anything outside it.",
   },
   onedrive: {
     id: "onedrive",
     label: "OneDrive",
     kind: "storage",
-    blurb: "Uploads the CSV file to a folder (simulated).",
+    blurb: "Uploads the CSV file to the app's own folder in your OneDrive.",
     badge: "bg-sky-600 text-white",
     initial: "O",
     needsConnection: true,
-    real: false,
-    defaultFolder: "/Documents/Expenses",
+    real: true,
+    defaultFolder: "Reports",
+    folderHint: "A folder inside Apps/Expense Tracker in your OneDrive. The app cannot see anything outside it.",
   },
 };
 
-/** Schedules need somewhere to deliver without a click, so a plain download is not offered. */
-export const SCHEDULE_DESTINATIONS: DestinationId[] = DESTINATION_ORDER.filter((d) => d !== "download");
+/**
+ * Schedules need somewhere to deliver without a click: a plain download is not offered, and neither is email,
+ * which opens the user's own mail program and so needs a click every time. An email schedule saved before
+ * stage 4f is kept: "Run now" still opens the email, and an automatic run is recorded as failed with the reason.
+ */
+export const SCHEDULE_DESTINATIONS: DestinationId[] = DESTINATION_ORDER.filter(
+  (d) => d !== "download" && d !== "email",
+);
 
 export const FREQUENCY_LABELS: Record<Frequency, string> = {
   daily: "Every day",
