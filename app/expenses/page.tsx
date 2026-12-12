@@ -6,6 +6,7 @@ import { useExpenseActions } from "@/components/ExpenseActions";
 import { useToast } from "@/components/Toasts";
 import { Filters } from "@/components/Filters";
 import { ExpenseList } from "@/components/ExpenseList";
+import { BackupButtons } from "@/components/BackupButtons";
 import { LoadingState } from "@/components/ui";
 import { EMPTY_FILTERS, filterExpenses, hasActiveFilters, sortExpenses } from "@/lib/filter";
 import { downloadCSV, expensesToCSV } from "@/lib/csv";
@@ -42,15 +43,18 @@ export default function ExpensesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight">Expenses</h1>
-        <button
-          type="button"
-          data-testid="export-csv"
-          onClick={exportCSV}
-          disabled={countable.length === 0}
-          className="rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-soft hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Export CSV{hasActiveFilters(filters) ? " (filtered)" : ""}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-testid="export-csv"
+            onClick={exportCSV}
+            disabled={countable.length === 0}
+            className="rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-soft hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Export CSV{hasActiveFilters(filters) ? " (filtered)" : ""}
+          </button>
+          <BackupButtons />
+        </div>
       </div>
 
       <Filters filters={filters} onChange={setFilters} sort={sort} onSortChange={setSort} />
