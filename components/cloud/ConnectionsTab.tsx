@@ -16,8 +16,8 @@ export function ConnectionsTab({ onConnect }: { onConnect: (destination: Destina
   return (
     <div className="space-y-4">
       <p className="text-sm text-soft">
-        Connect a service once, then send any report to it, or let a schedule do it. These are demo connections: they
-        show how the flow would feel, and nothing is sent to the real services.
+        Connect a service once, then send any report to it, or let a schedule do it. Google Drive is real: it uses the
+        Google account you signed in with. The other connections are still demos: nothing is sent to those services.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {CONNECTABLE.map((id) => {
@@ -59,7 +59,10 @@ export function ConnectionsTab({ onConnect }: { onConnect: (destination: Destina
                 <div className="mt-4 space-y-3">
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
                     <dt className="text-muted">Account</dt>
-                    <dd className="text-ink">{connection.account} (demo)</dd>
+                    <dd className="text-ink">
+                      {connection.account}
+                      {info.real ? "" : " (demo)"}
+                    </dd>
                     <dt className="text-muted">Connected</dt>
                     <dd className="text-ink">{formatDateTime(connection.connectedAt)}</dd>
                     <dt className="text-muted">Last sync</dt>

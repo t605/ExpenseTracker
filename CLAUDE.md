@@ -71,6 +71,13 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
   Test ids: `export-json`, `import-json`, `import-json-input`, `import-json-confirm`,
   `import-json-cancel`, `import-json-summary`, `import-json-error`, `import-json-already`,
   `import-json-close`.
+- **Google Drive export (stage 4b, 2026-12-12).** Real, no server: `lib/drive.ts` calls Drive REST v3 from the browser
+  (find-or-create folder path, multipart upload, plain error messages). The token comes from Firebase
+  `reauthenticateWithPopup` with the extra scope `drive.file` (`lib/firebase/driveAccess.ts`), kept in memory only
+  (~55 min), never in localStorage. The pop-up must open straight from a click: `connect("gdrive")` and
+  `prepareExport("gdrive")` in `CloudProvider`. `DestinationInfo.real` marks real destinations (download, gdrive);
+  only those drop the "(simulated)" wording. Owner setup: Drive API on, `drive.file` scope on the consent screen.
+  New test ids: `export-run`, `export-access-error`, `connect-account`, `connect-error`.
 
 ## Files
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.
