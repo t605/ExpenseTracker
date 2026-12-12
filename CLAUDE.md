@@ -54,7 +54,7 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
   hand. It is deliberately NOT a CI gate, so a hand-edited file can never stop a deploy. After an edit, if the next Edit
   fails to match, Read the file first: the hook may have reformatted it.
 - **One added dependency: `qrcode-generator`** (tiny, no dependencies) for real QR codes.
-- Cloud settings/history/shares live in localStorage `expense-tracker:cloud:v1`, read in an effect and not written
+- Cloud settings/history/shares live in localStorage `expense-tracker:cloud:v1` (local mode) or `expense-tracker:cloud:v1:<uid>` per signed-in user (fix 2026-12-12: one key per user, the old shared key is removed on sign-in; Drive access is tied to the uid and dropped when the user changes), read in an effect and not written
   before the first successful read (same rule as the expenses).
 - **Design: Dark SaaS Glass (stage 3, owner's choice 2026-12-11).** All colours are tokens: CSS variables in
   `app/globals.css`, named in `tailwind.config.ts` (`canvas`, `sunken`, `surface`, `elevated`, `glass`, `line`, `ink`,

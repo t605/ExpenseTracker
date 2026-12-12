@@ -19,6 +19,7 @@ import {
 } from "@/lib/cloud/share";
 import {
   CLOUD_STORAGE_KEY,
+  cloudStorageKey,
   EMPTY_CLOUD_STATE,
   MAX_HISTORY,
   MAX_SHARES,
@@ -107,7 +108,20 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
   const { currency } = useCurrency();
   const toast = useToast();
 
+  const { status, user } = useAuth();
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  /**
+   * Whose settings are shown: "local" without Firebase, the user's id when signed in,
+   * null while signed out or still checking (then nothing is read or saved).
+   */
+  const owner: string | null = status === "local" ? "local" : status === "signedIn" && user ? user.uid : null;
+  const ownerRef = useRef(owner);
+  ownerRef.current = owner;
+
   const [state, setState] = useState<CloudState>(EMPTY_CLOUD_STATE);
+  /** The owner whose settings are in `state`; saving always goes to this owner's key. */
+  const [stateOwner, setStateOwner] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [activity, setActivity] = useState<Activity | null>(null);
@@ -127,33 +141,47 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
     currencyRef.current = currency;
   });
 
-  // Read after mount; never write back before a successful read (it could wipe saved data).
+  // Read when the owner is known or changes (sign-in, sign-out, another user).
+  // Never write back before a successful read (it could wipe saved data).
   useEffect(() => {
+    readOk.current = false;
+    // Google Drive access belongs to the person who allowed it: drop it whenever the user changes.
+    forgetDriveAccess();
+    setActivity(null);
+    setStorageError(null);
+    setState(EMPTY_CLOUD_STATE);
+    setStateOwner(owner);
+    if (owner === null) {
+      // Signed out: show nothing. Still checking: keep the loading screen.
+      setLoaded(status === "signedOut");
+      return;
+    }
     try {
-      const text = window.localStorage.getItem(CLOUD_STORAGE_KEY);
+      if (owner !== "local") {
+        // Before this fix all users of a browser shared one key. Its owner is unknown, so it is not
+        // given to anyone: it is removed.
+        window.localStorage.removeItem(CLOUD_STORAGE_KEY);
+      }
+      const text = window.localStorage.getItem(cloudStorageKey(owner));
       if (text) setState(sanitizeCloudState(JSON.parse(text)));
       readOk.current = true;
     } catch {
       setStorageError("Your saved cloud settings could not be read, so changes will not be saved.");
     }
     setLoaded(true);
-  }, []);
+  }, [owner, status]);
 
   useEffect(() => {
-    if (!loaded || !readOk.current) return;
+    if (!loaded || !readOk.current || stateOwner === null || stateOwner !== ownerRef.current) return;
     try {
-      window.localStorage.setItem(CLOUD_STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(cloudStorageKey(stateOwner), JSON.stringify(state));
       setStorageError(null);
     } catch {
       setStorageError("Could not save cloud settings in this browser (storage may be full or blocked).");
     }
-  }, [state, loaded]);
+  }, [state, stateOwner, loaded]);
 
   /* ---------- connections ---------- */
-
-  const { status } = useAuth();
-  const statusRef = useRef(status);
-  statusRef.current = status;
 
   const saveConnection = useCallback((destination: DestinationId, account: string) => {
     setState((s) => ({
@@ -197,7 +225,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
 
   const prepareExport = useCallback(
     async (destination: DestinationId): Promise<string | null> => {
-      if (destination !== "gdrive" || currentDriveAccess()) return null;
+      if (destination !== "gdrive" || currentDriveAccess(ownerRef.current)) return null;
       return askForDrive();
     },
     [askForDrive],
@@ -225,6 +253,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
   /* ---------- exporting ---------- */
 
   const doExport = useCallback(async (request: ExportRequest): Promise<HistoryEntry> => {
+    const startedFor = ownerRef.current;
     const now = new Date();
     const report = buildReport(request.template, expensesRef.current, { now, currency: currencyRef.current });
     const csv = reportToCSV(report);
@@ -263,7 +292,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
           filename,
         });
         if (request.destination === "gdrive") {
-          const access = currentDriveAccess();
+          const access = currentDriveAccess(ownerRef.current);
           if (!access) throw new DriveError(DRIVE_EXPIRED_MESSAGE, true);
           setActivity({
             title: `${report.title} to ${info.label}`,
@@ -308,7 +337,10 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
       detail,
       error,
     };
-    setState((s) => ({ ...s, history: [entry, ...s.history].slice(0, MAX_HISTORY) }));
+    // If the user changed while this export ran, its entry belongs to the previous user: do not show it.
+    if (ownerRef.current === startedFor) {
+      setState((s) => ({ ...s, history: [entry, ...s.history].slice(0, MAX_HISTORY) }));
+    }
     return entry;
   }, []);
 
@@ -441,7 +473,8 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
     void check();
     const timer = window.setInterval(() => void check(), CHECK_EVERY_MS);
     return () => window.clearInterval(timer);
-  }, [loaded, expensesLoaded, runSchedule, toast]);
+    // stateOwner: start again for each user, so the checks also begin after someone signs in.
+  }, [loaded, stateOwner, expensesLoaded, runSchedule, toast]);
 
   /* ---------- sharing ---------- */
 

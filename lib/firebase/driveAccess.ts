@@ -7,6 +7,8 @@ import { DRIVE_SCOPE } from "../drive";
  * reload or an hour the user is asked again. The pop-up must be opened straight from a click.
  */
 export interface DriveAccess {
+  /** The Firebase user this access belongs to. It is never used for anyone else. */
+  uid: string;
   token: string;
   email: string;
   /** Milliseconds since 1970. A little earlier than Google's real expiry, to be safe. */
@@ -17,8 +19,9 @@ const TOKEN_LIFETIME_MS = 55 * 60 * 1000;
 
 let current: DriveAccess | null = null;
 
-export function currentDriveAccess(now: number = Date.now()): DriveAccess | null {
-  return current && current.expiresAt > now ? current : null;
+/** The access of this user, if it has not expired. Another user's access is never returned. */
+export function currentDriveAccess(uid: string | null, now: number = Date.now()): DriveAccess | null {
+  return current && uid && current.uid === uid && current.expiresAt > now ? current : null;
 }
 
 export function forgetDriveAccess(): void {
@@ -54,6 +57,11 @@ export async function requestDriveAccess(auth: Auth): Promise<DriveAccess> {
   const result = await reauthenticateWithPopup(user, provider);
   const token = GoogleAuthProvider.credentialFromResult(result)?.accessToken;
   if (!token) throw Object.assign(new Error("No access token"), { code: "app/no-token" });
-  current = { token, email: result.user.email ?? user.email ?? "", expiresAt: Date.now() + TOKEN_LIFETIME_MS };
+  current = {
+    uid: user.uid,
+    token,
+    email: result.user.email ?? user.email ?? "",
+    expiresAt: Date.now() + TOKEN_LIFETIME_MS,
+  };
   return current;
 }
