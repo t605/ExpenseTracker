@@ -8,6 +8,7 @@ import { useToast } from "../Toasts";
 import { useCloud } from "./CloudProvider";
 import { useAuth } from "../AuthProvider";
 import { ServiceBadge, Spinner, primaryButton, secondaryButton } from "./ui";
+import { isOAuthDestination, OAUTH_PROVIDERS } from "@/lib/oauth/providers";
 
 const PERMISSIONS: Record<string, string[]> = {
   sheets: [
@@ -20,11 +21,18 @@ const PERMISSIONS: Record<string, string[]> = {
     "Update files it created before",
     "Nothing else: it cannot read your other files",
   ],
+  appFolder: [
+    "Create files in its own folder (Apps/Expense Tracker)",
+    "See your account's name and email",
+    "Nothing else: it cannot see your other files",
+  ],
 };
 
 /**
- * The connect dialog. For Google Drive it is real: "Allow access" opens Google's own window, where the user
- * allows access to the files this app creates. For the other services it is still a pretend consent screen:
+ * The connect dialog. For Google Drive and Google Sheets it is real: "Allow access" opens Google's own window,
+ * where the user allows access to the files this app creates (both share that one access). OneDrive is real too:
+ * Microsoft's window opens, and the user picks any Microsoft account there. For the other services it is still a
+ * pretend consent screen:
  * no password is asked for, nothing is requested from any service, and the "account" is a fixed demo name.
  */
 export function ConnectModal({ destination, onClose }: { destination: DestinationId; onClose: () => void }) {
@@ -56,7 +64,7 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
     }, 1300);
   }
 
-  // Google Drive: Google's window opens at once (straight from the click, or the browser would block it).
+  // Google Drive / Sheets / OneDrive: the sign-in window opens at once (straight from the click, or the browser would block it).
   async function allowReal() {
     setError(null);
     authorizingRef.current = true;
@@ -72,7 +80,8 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
     onClose();
   }
 
-  const permissions = PERMISSIONS[info.kind === "sheets" ? "sheets" : "storage"];
+  const oauth = isOAuthDestination(destination) ? OAUTH_PROVIDERS[destination] : null;
+  const permissions = PERMISSIONS[info.kind === "sheets" ? "sheets" : oauth ? "appFolder" : "storage"];
 
   return (
     <Modal title={`Connect ${info.label}`} onClose={guardedClose}>
@@ -86,9 +95,15 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
       <div className="mt-4 rounded-xl border border-line/60 p-3">
         <p className="text-xs font-medium text-muted">Signing in as</p>
         <p className="text-sm font-medium text-ink" data-testid="connect-account">
-          {info.real ? (user?.email ?? "Your Google account") : DEMO_ACCOUNT}
+          {oauth ? `Your ${oauth.service} account` : info.real ? (user?.email ?? "Your Google account") : DEMO_ACCOUNT}
         </p>
-        <p className="text-xs text-muted">{info.real ? "The Google account you signed in with" : "A demo account"}</p>
+        <p className="text-xs text-muted">
+          {oauth
+            ? `The account you choose in the ${oauth.service} window`
+            : info.real
+              ? "The Google account you signed in with"
+              : "A demo account"}
+        </p>
       </div>
 
       <ul className="mt-4 space-y-1.5 text-sm text-soft">
@@ -102,7 +117,13 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
         ))}
       </ul>
 
-      {info.real ? (
+      {oauth ? (
+        <p className="mt-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">
+          A {oauth.service} window opens next. Sign in and allow access there. The access lasts about an hour and is
+          never saved, so {oauth.service} may ask again later. You can remove it any time in your {oauth.service}{" "}
+          account settings.
+        </p>
+      ) : info.real ? (
         <p className="mt-4 rounded-lg bg-accent/10 px-3 py-2 text-xs text-accent-soft">
           A Google window opens next. Allow access there. The access lasts about an hour and is never saved, so Google
           may ask again later. You can remove it any time in your Google Account, under Security, Third-party apps.

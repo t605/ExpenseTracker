@@ -35,11 +35,13 @@ export interface DestinationInfo {
   /** Badge colour (Tailwind classes, written out in full so Tailwind finds them). */
   badge: string;
   initial: string;
-  /** Needs a connection before it can be used (simulated, except for Google Drive). */
+  /** Needs a connection before it can be used (simulated for the demo services). */
   needsConnection: boolean;
-  /** True when the destination really delivers (download, Google Drive); the others are still demos. */
+  /** True when the destination really delivers (download, Google Drive, Sheets, OneDrive); the others are still demos. */
   real: boolean;
   defaultFolder: string;
+  /** Shown under the folder field when the service keeps the app's files in a folder of its own. */
+  folderHint?: string;
 }
 
 export const DESTINATION_ORDER: DestinationId[] = ["download", "email", "sheets", "gdrive", "dropbox", "onedrive"];
@@ -71,12 +73,12 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     id: "sheets",
     label: "Google Sheets",
     kind: "sheets",
-    blurb: "Creates a spreadsheet with the rows (simulated).",
+    blurb: "Creates a Google spreadsheet with the report in your Google Drive. The app sees only the files it creates.",
     badge: "bg-ok-strong text-white",
     initial: "S",
     needsConnection: true,
-    real: false,
-    defaultFolder: "My Drive",
+    real: true,
+    defaultFolder: "Expense Tracker",
   },
   gdrive: {
     id: "gdrive",
@@ -104,12 +106,13 @@ export const DESTINATIONS: Record<DestinationId, DestinationInfo> = {
     id: "onedrive",
     label: "OneDrive",
     kind: "storage",
-    blurb: "Uploads the CSV file to a folder (simulated).",
+    blurb: "Uploads the CSV file to the app's own folder in your OneDrive.",
     badge: "bg-sky-600 text-white",
     initial: "O",
     needsConnection: true,
-    real: false,
-    defaultFolder: "/Documents/Expenses",
+    real: true,
+    defaultFolder: "Reports",
+    folderHint: "A folder inside Apps/Expense Tracker in your OneDrive. The app cannot see anything outside it.",
   },
 };
 

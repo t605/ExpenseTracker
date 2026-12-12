@@ -78,8 +78,29 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
   `prepareExport("gdrive")` in `CloudProvider`. `DestinationInfo.real` marks real destinations (download, gdrive);
   only those drop the "(simulated)" wording. Owner setup: Drive API on, `drive.file` scope on the consent screen.
   New test ids: `export-run`, `export-access-error`, `connect-account`, `connect-error`.
+- **Google Sheets export (stage 4c, 2026-12-12).** Real, no server: `lib/sheets.ts` calls Sheets REST v4
+  `spreadsheets.create` (one "Report" tab, bold frozen header, amounts `^-?\d+\.\d{1,2}$` as numbers, text always as
+  `stringValue` so nothing becomes a formula, bold totals row), then moves the file into the connection's folder with
+  Drive v3 (`ensureDriveFolder` + `moveDriveFile` in `lib/drive.ts`; "My Drive" or empty = leave at the root; a failed
+  move keeps the spreadsheet and says so). Same token and `drive.file` scope as Drive (`isGoogle` in `CloudProvider`).
+  `HistoryEntry.link` (optional) holds the file's Google link, kept only if it is https on docs/drive.google.com.
+  A sheets/gdrive connection saved with the demo account is dropped on load. Owner setup: Sheets API on.
+  New test ids: `export-sheet-name`, `export-open-link`, `history-open-link`.
 
 ## Files
+- **OneDrive export (stage 4d, 2026-12-12).** Real, no server, no SDK. `lib/oauth/popup.ts` is a generic OAuth2
+  authorization-code + PKCE pop-up: `openSignInWindow()` must run synchronously from the click (about:blank first),
+  then `runPkceLogin` sends it to the provider; the provider redirects to `/oauth-callback`
+  (`app/oauth-callback/page.tsx` + `components/cloud/OAuthCallback.tsx`, listed in `AuthGate` PUBLIC_PATHS), which
+  writes `{state, code}` to localStorage under `expense-tracker:oauth:<state>` and closes; the opener polls that key,
+  checks the state and removes it (localStorage survives a COOP-severed opener). `lib/oauth/access.ts` keeps tokens in
+  memory per provider + uid (`forgetAccess()` on every owner change). `lib/oauth/providers.ts` maps destinations to
+  providers (`isOAuthDestination`). `lib/onedrive.ts`: Microsoft identity platform v2 `/common`, scopes
+  `Files.ReadWrite.AppFolder User.Read`, Graph `PUT /me/drive/special/approot:/<folder>/<file>:/content` with
+  `conflictBehavior=rename`; errors reuse `DriveError` (`expired` = ask again). Env `NEXT_PUBLIC_MS_CLIENT_ID`
+  (workflow env + `.env.example`); empty = "not set up" message. `safeGoogleLink` became `safeFileLink` (also
+  onedrive.live.com, 1drv.ms, *.sharepoint.com). Catalog: onedrive real, default folder `Reports`, new
+  `folderHint`. New test ids: `oauth-callback`, `export-folder-hint`, `connection-folder-hint-<id>`.
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.
 - `components/` UI. `ExpensesProvider` (data), `ExpenseActions` (add/edit/delete dialogs), `Toasts`.
 - `lib/firebase/` config (env), client (starts Firebase, emulators), expenses (Firestore paths and reads/writes).
