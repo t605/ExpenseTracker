@@ -42,7 +42,7 @@ Only part of it is real, and the page says so:
 
 | Real | Simulated (demo only) |
 | --- | --- |
-| Download to your device, Google Drive upload, Google Sheets, the report numbers, SHA-256 fingerprints, share links, QR codes | Email, Dropbox and OneDrive: no email is sent, no service is contacted, no sign-in happens |
+| Download to your device, Google Drive upload, Google Sheets, OneDrive upload, the report numbers, SHA-256 fingerprints, share links, QR codes | Email and Dropbox: no email is sent, no service is contacted, no sign-in happens |
 
 Share links work without a server: the report is packed into the part of the link after `#`, which browsers
 never send over the network. This means anyone who has the link can read the report, a link cannot be recalled,
@@ -62,6 +62,16 @@ as plain text, never as a formula. The spreadsheet is then moved into the folder
 `Expense Tracker`; `My Drive` leaves it at the top of your Drive). It uses the same Google access and the same
 `drive.file` permission as Google Drive, so the app still sees only the files it creates. Extra setup: turn on the
 Google Sheets API in the same Google Cloud project.
+
+**OneDrive (real, stage 4d).** "Connect" opens Microsoft's own sign-in window, where you can pick any Microsoft
+account (personal or work). The app asks only for `Files.ReadWrite.AppFolder` and `User.Read`: it gets one folder of
+its own, `Apps/Expense Tracker` in your OneDrive, and cannot see anything outside it. The folder set under
+Connections (by default `Reports`) is created inside that app folder. The sign-in uses the standard PKCE flow for web
+apps, so there is no server and no secret; the access token lasts about an hour and is kept in memory only. Setup:
+register an app in Microsoft Entra (account types: any organizational directory and personal Microsoft accounts;
+platform "Single-page application" with the redirect addresses `https://<your site>/oauth-callback` and
+`http://localhost:3000/oauth-callback`; API permissions `Files.ReadWrite.AppFolder` and `User.Read`), then put its
+"Application (client) ID" in `NEXT_PUBLIC_MS_CLIENT_ID` (`.env.local`, and a repository variable for the deploy).
 
 ## Run it on your computer
 

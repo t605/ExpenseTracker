@@ -281,6 +281,11 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                   className={fieldClass}
                 />
                 <p className="mt-1 text-xs text-muted">Leave empty to use the folder set for this connection.</p>
+                {info.folderHint && (
+                  <p data-testid="export-folder-hint" className="mt-1 text-xs text-muted">
+                    {info.folderHint}
+                  </p>
+                )}
               </div>
             )}
           </div>

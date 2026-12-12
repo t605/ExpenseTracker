@@ -118,14 +118,21 @@ function toHistory(raw: unknown): HistoryEntry | null {
     fingerprint: /^[0-9a-f]{64}$/.test(str(r.fingerprint, 64)) ? str(r.fingerprint, 64) : "",
     detail: str(r.detail, 200),
     error: str(r.error, 200),
-    ...(safeGoogleLink(r.link) ? { link: safeGoogleLink(r.link) } : {}),
+    ...(safeFileLink(r.link) ? { link: safeFileLink(r.link) } : {}),
   };
 }
 
-/** Only links to Google Docs/Sheets or Google Drive are kept (they open the user's own file). */
-export function safeGoogleLink(value: unknown): string {
+/**
+ * Only links that open the user's own file are kept: Google Docs/Sheets or Google Drive, and OneDrive
+ * (onedrive.live.com, 1drv.ms, or a work account's *.sharepoint.com / *-my.sharepoint.com).
+ */
+export function safeFileLink(value: unknown): string {
   if (typeof value !== "string" || value.length > 500) return "";
-  return /^https:\/\/(docs|drive)\.google\.com\/[^\s"'<>]*$/.test(value) ? value : "";
+  return /^https:\/\/((docs|drive)\.google\.com|onedrive\.live\.com|1drv\.ms|[a-z0-9-]+(-my)?\.sharepoint\.com)\/[^\s"'<>]*$/i.test(
+    value,
+  )
+    ? value
+    : "";
 }
 
 function toShare(raw: unknown): ShareRecord | null {
