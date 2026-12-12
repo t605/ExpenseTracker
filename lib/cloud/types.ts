@@ -57,6 +57,8 @@ export interface HistoryEntry {
   /** Short human text: recipient, folder, "saved to Downloads". */
   detail: string;
   error: string;
+  /** Link to the uploaded file or spreadsheet (Google Drive / Google Sheets only). */
+  link?: string;
 }
 
 export interface ShareRecord {

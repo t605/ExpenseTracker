@@ -23,8 +23,12 @@ export class DriveError extends Error {
   }
 }
 
-export const DRIVE_EXPIRED_MESSAGE =
-  "Access to Google Drive has expired. Press Export again and allow access, or reconnect Google Drive in Connections.";
+/** The message for an access that ran out or was refused; `service` is "Google Drive" or "Google Sheets". */
+export function expiredMessage(service = "Google Drive"): string {
+  return `Access to ${service} has expired. Press Export again and allow access, or reconnect ${service} in Connections.`;
+}
+
+export const DRIVE_EXPIRED_MESSAGE = expiredMessage("Google Drive");
 
 /** "/Expense Tracker/2026/" -> ["Expense Tracker", "2026"]. Empty -> the default folder. At most 5 levels. */
 export function driveFolderSegments(folder: string): string[] {
@@ -42,8 +46,8 @@ export function driveQueryValue(value: string): string {
   return "'" + value.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
 }
 
-/** Turns a failed Drive response into a plain message. */
-export async function driveErrorFrom(response: Response): Promise<DriveError> {
+/** Turns a failed Google API response (Drive or Sheets) into a plain message. */
+export async function driveErrorFrom(response: Response, service = "Google Drive"): Promise<DriveError> {
   let reason = "";
   let text = "";
   try {
@@ -55,39 +59,47 @@ export async function driveErrorFrom(response: Response): Promise<DriveError> {
   } catch {
     // Not JSON: keep the status code only.
   }
-  if (response.status === 401) return new DriveError(DRIVE_EXPIRED_MESSAGE, true);
+  if (response.status === 401) return new DriveError(expiredMessage(service), true);
   if (
     reason === "accessNotConfigured" ||
     reason === "SERVICE_DISABLED" ||
     /has not been used|is disabled/i.test(text)
   ) {
     return new DriveError(
-      "The Google Drive API is not turned on for this app's Google Cloud project. Turn it on in the Google Cloud console.",
+      `The ${service} API is not turned on for this app's Google Cloud project. Turn it on in the Google Cloud console.`,
     );
   }
   if (reason === "insufficientPermissions" || reason === "ACCESS_TOKEN_SCOPE_INSUFFICIENT" || /scope/i.test(text)) {
     return new DriveError(
-      "Expense Tracker was not allowed to use Google Drive. Connect Google Drive again and tick the Google Drive box.",
+      `Expense Tracker was not allowed to use ${service}. Connect ${service} again and tick the access box in the Google window.`,
       true,
     );
   }
   if (reason === "storageQuotaExceeded") return new DriveError("Your Google Drive is full, so the file was not saved.");
   if (response.status === 429 || reason === "rateLimitExceeded" || reason === "userRateLimitExceeded") {
-    return new DriveError("Google Drive is busy right now. Please try again in a minute.");
+    return new DriveError(`${service} is busy right now. Please try again in a minute.`);
   }
-  return new DriveError(`Google Drive refused the upload (error ${response.status}). Please try again.`);
+  return new DriveError(`${service} refused the request (error ${response.status}). Please try again.`);
 }
 
-async function call(fetchImpl: FetchLike, url: string, init: RequestInit): Promise<Response> {
+/** One request to a Google API. Network failures and error responses become a DriveError with a plain message. */
+export async function googleCall(
+  fetchImpl: FetchLike,
+  url: string,
+  init: RequestInit,
+  service = "Google Drive",
+): Promise<Response> {
   let response: Response;
   try {
     response = await fetchImpl(url, init);
   } catch {
-    throw new DriveError("Could not reach Google Drive. Check the connection and try again.");
+    throw new DriveError(`Could not reach ${service}. Check the connection and try again.`);
   }
-  if (!response.ok) throw await driveErrorFrom(response);
+  if (!response.ok) throw await driveErrorFrom(response, service);
   return response;
 }
+
+const call = (fetchImpl: FetchLike, url: string, init: RequestInit) => googleCall(fetchImpl, url, init);
 
 /** Finds a folder the app created earlier (drive.file sees only those), or creates it. Returns its id. */
 async function folderId(token: string, name: string, parent: string, fetchImpl: FetchLike): Promise<string> {
@@ -120,12 +132,40 @@ export interface DriveFile {
   webViewLink?: string;
 }
 
+/** Finds or creates the folder path ("Expense Tracker/2026") and returns the id of the last folder. */
+export async function ensureDriveFolder(token: string, folder: string, fetchImpl: FetchLike = fetch): Promise<string> {
+  let parent = "root";
+  for (const segment of driveFolderSegments(folder)) {
+    parent = await folderId(token, segment, parent, fetchImpl);
+  }
+  return parent;
+}
+
+/** Moves a file the app created into a folder (removing it from its current folders). */
+export async function moveDriveFile(
+  token: string,
+  fileId: string,
+  folderId: string,
+  fetchImpl: FetchLike = fetch,
+): Promise<void> {
+  const headers = { Authorization: `Bearer ${token}` };
+  const url = `${FILES_URL}/${encodeURIComponent(fileId)}`;
+  const current = (await (await call(fetchImpl, `${url}?fields=parents`, { headers })).json()) as {
+    parents?: string[];
+  };
+  const remove = (current.parents ?? []).filter((p) => p !== folderId).join(",");
+  const params = new URLSearchParams({ addParents: folderId, fields: "id" });
+  if (remove) params.set("removeParents", remove);
+  await call(fetchImpl, `${url}?${params.toString()}`, {
+    method: "PATCH",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: "{}",
+  });
+}
+
 /** Uploads one file into the folder path (folders are created when missing). A new file every time. */
 export async function uploadToDrive(upload: DriveUpload, fetchImpl: FetchLike = fetch): Promise<DriveFile> {
-  let parent = "root";
-  for (const segment of driveFolderSegments(upload.folder)) {
-    parent = await folderId(upload.token, segment, parent, fetchImpl);
-  }
+  const parent = await ensureDriveFolder(upload.token, upload.folder, fetchImpl);
   const boundary = `et-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
   const metadata = JSON.stringify({ name: upload.filename, parents: [parent] });
   const body =
