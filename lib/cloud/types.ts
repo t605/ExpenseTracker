@@ -1,6 +1,7 @@
 /**
- * Types for the simulated "cloud" export features. Nothing here talks to a real service: every
- * destination is a simulation, and all state lives in this browser's localStorage.
+ * Types for the "cloud" export features. Since stage 4f every destination is real (download, email through the
+ * user's mail program, Google Sheets, Google Drive, Dropbox, OneDrive). Settings, schedules and history live in
+ * this browser's localStorage, one set per signed-in user.
  */
 
 export type TemplateId = "full" | "tax" | "monthly" | "category";

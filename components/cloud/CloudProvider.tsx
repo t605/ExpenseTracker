@@ -54,6 +54,7 @@ import { DriveError, expiredMessage, uploadToDrive } from "@/lib/drive";
 import { createSpreadsheet } from "@/lib/sheets";
 import { uploadToOneDrive } from "@/lib/onedrive";
 import { uploadToDropbox } from "@/lib/dropbox";
+import { mailDraftFor, mailtoLink, openMailDraft } from "@/lib/mail";
 import { accessExpiry, currentAccess, forgetAccess, saveAccess, type ProviderId } from "@/lib/oauth/access";
 import { openSignInWindow, runPkceLogin, SignInError } from "@/lib/oauth/popup";
 import { isOAuthDestination, OAUTH_PROVIDERS } from "@/lib/oauth/providers";
@@ -348,7 +349,28 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
           records: report.recordCount,
           filename,
         });
-        if (request.destination === "sheets") {
+        if (request.destination === "email") {
+          // No server: the CSV goes to Downloads and a ready email opens in the user's mail program,
+          // where they attach the file and press Send. It needs a click, so schedules never come here.
+          if (request.trigger !== "manual") {
+            throw new Error(
+              "Email opens your mail program, so it cannot be sent automatically. Use the Export tab or Run now.",
+            );
+          }
+          const mailto = mailtoLink(
+            mailDraftFor({
+              to: recipient,
+              note: request.message,
+              reportTitle: report.title,
+              records: report.recordCount,
+              filename,
+            }),
+          );
+          if (!mailto) throw new Error("That email address does not look right.");
+          downloadCSV(filename, csv);
+          openMailDraft(mailto);
+          detail = `Email to ${recipient} opened in your mail program. ${filename} is in your Downloads folder: attach it and press Send there.`;
+        } else if (request.destination === "sheets") {
           const access = currentDriveAccess(ownerRef.current);
           if (!access) throw new DriveError(expiredMessage(info.label), true);
           setActivity({
