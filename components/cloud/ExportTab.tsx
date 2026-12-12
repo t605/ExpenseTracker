@@ -253,6 +253,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                 </label>
                 <input
                   id="sheet"
+                  data-testid="export-sheet-name"
                   type="text"
                   maxLength={80}
                   placeholder={report.title}
@@ -260,6 +261,9 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                   onChange={(e) => setSheetName(e.target.value)}
                   className={fieldClass}
                 />
+                <p className="mt-1 text-xs text-muted">
+                  A new spreadsheet is made every time, in the folder set under Connections.
+                </p>
               </div>
             )}
             {info.kind === "storage" && (
@@ -430,6 +434,17 @@ function ResultCard({
         <p className="mt-1 text-sm text-danger-soft">{entry.error}</p>
       )}
       <div className="mt-3 flex flex-wrap gap-2">
+        {ok && entry.link && (
+          <a
+            href={entry.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="export-open-link"
+            className={secondaryButton}
+          >
+            {entry.destination === "sheets" ? "Open spreadsheet" : `Open in ${info.label}`}
+          </a>
+        )}
         {ok && (
           <button type="button" onClick={() => onGoTo("share")} className={secondaryButton}>
             Create a share link
