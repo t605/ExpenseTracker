@@ -23,8 +23,8 @@ const PERMISSIONS: Record<string, string[]> = {
 };
 
 /**
- * The connect dialog. For Google Drive it is real: "Allow access" opens Google's own window, where the user
- * allows access to the files this app creates. For the other services it is still a pretend consent screen:
+ * The connect dialog. For Google Drive and Google Sheets it is real: "Allow access" opens Google's own window,
+ * where the user allows access to the files this app creates (both share that one access). For the other services it is still a pretend consent screen:
  * no password is asked for, nothing is requested from any service, and the "account" is a fixed demo name.
  */
 export function ConnectModal({ destination, onClose }: { destination: DestinationId; onClose: () => void }) {
@@ -56,7 +56,7 @@ export function ConnectModal({ destination, onClose }: { destination: Destinatio
     }, 1300);
   }
 
-  // Google Drive: Google's window opens at once (straight from the click, or the browser would block it).
+  // Google Drive / Sheets: Google's window opens at once (straight from the click, or the browser would block it).
   async function allowReal() {
     setError(null);
     authorizingRef.current = true;

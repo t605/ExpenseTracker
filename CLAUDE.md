@@ -78,6 +78,14 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
   `prepareExport("gdrive")` in `CloudProvider`. `DestinationInfo.real` marks real destinations (download, gdrive);
   only those drop the "(simulated)" wording. Owner setup: Drive API on, `drive.file` scope on the consent screen.
   New test ids: `export-run`, `export-access-error`, `connect-account`, `connect-error`.
+- **Google Sheets export (stage 4c, 2026-12-12).** Real, no server: `lib/sheets.ts` calls Sheets REST v4
+  `spreadsheets.create` (one "Report" tab, bold frozen header, amounts `^-?\d+\.\d{1,2}$` as numbers, text always as
+  `stringValue` so nothing becomes a formula, bold totals row), then moves the file into the connection's folder with
+  Drive v3 (`ensureDriveFolder` + `moveDriveFile` in `lib/drive.ts`; "My Drive" or empty = leave at the root; a failed
+  move keeps the spreadsheet and says so). Same token and `drive.file` scope as Drive (`isGoogle` in `CloudProvider`).
+  `HistoryEntry.link` (optional) holds the file's Google link, kept only if it is https on docs/drive.google.com.
+  A sheets/gdrive connection saved with the demo account is dropped on load. Owner setup: Sheets API on.
+  New test ids: `export-sheet-name`, `export-open-link`, `history-open-link`.
 
 ## Files
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.

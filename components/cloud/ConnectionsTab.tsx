@@ -16,8 +16,9 @@ export function ConnectionsTab({ onConnect }: { onConnect: (destination: Destina
   return (
     <div className="space-y-4">
       <p className="text-sm text-soft">
-        Connect a service once, then send any report to it, or let a schedule do it. Google Drive is real: it uses the
-        Google account you signed in with. The other connections are still demos: nothing is sent to those services.
+        Connect a service once, then send any report to it, or let a schedule do it. Google Drive and Google Sheets are
+        real: they use the Google account you signed in with. The other connections are still demos: nothing is sent to
+        those services.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {CONNECTABLE.map((id) => {

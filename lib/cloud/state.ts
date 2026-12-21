@@ -1,4 +1,4 @@
-import { DESTINATIONS, TEMPLATES } from "./catalog";
+import { DEMO_ACCOUNT, DESTINATIONS, TEMPLATES } from "./catalog";
 import type {
   CloudState,
   Connection,
@@ -46,6 +46,8 @@ function toConnection(raw: unknown): Connection | null {
   const r = raw as Record<string, unknown>;
   if (!isDestination(r.destination) || !DESTINATIONS[r.destination].needsConnection || !isIso(r.connectedAt))
     return null;
+  // A pretend connection saved while this service was still a demo is not a real one: connect again.
+  if (DESTINATIONS[r.destination].real && r.account === DEMO_ACCOUNT) return null;
   return {
     destination: r.destination,
     account: str(r.account, 100),
@@ -116,7 +118,14 @@ function toHistory(raw: unknown): HistoryEntry | null {
     fingerprint: /^[0-9a-f]{64}$/.test(str(r.fingerprint, 64)) ? str(r.fingerprint, 64) : "",
     detail: str(r.detail, 200),
     error: str(r.error, 200),
+    ...(safeGoogleLink(r.link) ? { link: safeGoogleLink(r.link) } : {}),
   };
+}
+
+/** Only links to Google Docs/Sheets or Google Drive are kept (they open the user's own file). */
+export function safeGoogleLink(value: unknown): string {
+  if (typeof value !== "string" || value.length > 500) return "";
+  return /^https:\/\/(docs|drive)\.google\.com\/[^\s"'<>]*$/.test(value) ? value : "";
 }
 
 function toShare(raw: unknown): ShareRecord | null {

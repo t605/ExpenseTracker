@@ -117,6 +117,21 @@ export function HistoryTab({ onRetry }: { onRetry: (entry: HistoryEntry) => void
                     <p className="mt-1 break-all text-xs text-soft">
                       {h.detail} &middot; {h.filename} &middot; {formatBytes(h.bytes)} &middot; {h.records} expense
                       {h.records === 1 ? "" : "s"}
+                      {h.link && (
+                        <>
+                          {" "}
+                          &middot;{" "}
+                          <a
+                            href={h.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-testid="history-open-link"
+                            className="font-medium text-accent-soft underline"
+                          >
+                            Open
+                          </a>
+                        </>
+                      )}
                     </p>
                   ) : h.status === "skipped" ? (
                     <p className="mt-1 text-xs text-warn-soft">{h.detail}</p>

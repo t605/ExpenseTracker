@@ -24,6 +24,7 @@ import {
   MAX_HISTORY,
   MAX_SHARES,
   MAX_STORED_URL,
+  safeGoogleLink,
   sanitizeCloudState,
   skippedEntry,
 } from "@/lib/cloud/state";
@@ -49,7 +50,8 @@ import {
   forgetDriveAccess,
   requestDriveAccess,
 } from "@/lib/firebase/driveAccess";
-import { DRIVE_EXPIRED_MESSAGE, DriveError, uploadToDrive } from "@/lib/drive";
+import { DriveError, expiredMessage, uploadToDrive } from "@/lib/drive";
+import { createSpreadsheet } from "@/lib/sheets";
 
 /** What is happening right now (shown in the sync bar and in the export flow). */
 export interface Activity {
@@ -75,10 +77,10 @@ interface CloudValue {
   storageError: string | null;
   state: CloudState;
   activity: Activity | null;
-  /** Demo services connect at once. Google Drive opens Google's window: returns an error message, or null. */
+  /** Demo services connect at once. Google Drive and Sheets open Google's window: returns an error message, or null. */
   connect: (destination: DestinationId) => Promise<string | null>;
   /**
-   * Before a real upload: makes sure there is a fresh Google Drive access (opens Google's window when needed).
+   * Before a real upload: makes sure there is a fresh Google access (opens Google's window when needed).
    * Call it straight from the click. Returns an error message, or null when the export can go ahead.
    */
   prepareExport: (destination: DestinationId) => Promise<string | null>;
@@ -98,6 +100,9 @@ interface CloudValue {
 }
 
 const CloudContext = createContext<CloudValue | null>(null);
+
+/** Google Drive and Google Sheets are real and share one Google access (only files the app creates). */
+const isGoogle = (destination: DestinationId) => destination === "gdrive" || destination === "sheets";
 
 const CHECK_EVERY_MS = 30_000;
 /** A scheduled run later than this counts as a catch-up ("ran when you opened the app"). */
@@ -199,40 +204,47 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  /** Opens Google's window for Drive access. Must run straight from a click (no await before it). */
-  const askForDrive = useCallback(async (): Promise<string | null> => {
-    const fb = getFirebase();
-    if (!fb || statusRef.current !== "signedIn") {
-      return "Google Drive needs you to be signed in with Google. Sign in at the top of the page first.";
-    }
-    try {
-      const access = await requestDriveAccess(fb.auth);
-      saveConnection("gdrive", access.email);
-      return null;
-    } catch (e) {
-      return driveAccessError(e);
-    }
-  }, [saveConnection]);
+  /**
+   * Opens Google's window for access to the files the app creates (used by Google Drive and Google Sheets,
+   * which share one access). Must run straight from a click (no await before it).
+   */
+  const askForGoogle = useCallback(
+    async (destination: DestinationId): Promise<string | null> => {
+      const label = DESTINATIONS[destination].label;
+      const fb = getFirebase();
+      if (!fb || statusRef.current !== "signedIn") {
+        return `${label} needs you to be signed in with Google. Sign in at the top of the page first.`;
+      }
+      try {
+        const access = await requestDriveAccess(fb.auth);
+        saveConnection(destination, access.email);
+        return null;
+      } catch (e) {
+        return driveAccessError(e, label);
+      }
+    },
+    [saveConnection],
+  );
 
   const connect = useCallback(
     async (destination: DestinationId): Promise<string | null> => {
-      if (destination === "gdrive") return askForDrive();
+      if (isGoogle(destination)) return askForGoogle(destination);
       saveConnection(destination, DEMO_ACCOUNT);
       return null;
     },
-    [askForDrive, saveConnection],
+    [askForGoogle, saveConnection],
   );
 
   const prepareExport = useCallback(
     async (destination: DestinationId): Promise<string | null> => {
-      if (destination !== "gdrive" || currentDriveAccess(ownerRef.current)) return null;
-      return askForDrive();
+      if (!isGoogle(destination) || currentDriveAccess(ownerRef.current)) return null;
+      return askForGoogle(destination);
     },
-    [askForDrive],
+    [askForGoogle],
   );
 
   const disconnect = useCallback((destination: DestinationId) => {
-    if (destination === "gdrive") forgetDriveAccess();
+    if (isGoogle(destination)) forgetDriveAccess();
     setState((s) => ({
       ...s,
       connections: s.connections.filter((c) => c.destination !== destination),
@@ -264,6 +276,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
     let status: HistoryEntry["status"] = "success";
     let detail = "";
     let error = "";
+    let link = "";
     try {
       if (info.kind === "local") {
         downloadCSV(filename, csv);
@@ -291,9 +304,31 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
           records: report.recordCount,
           filename,
         });
-        if (request.destination === "gdrive") {
+        if (request.destination === "sheets") {
           const access = currentDriveAccess(ownerRef.current);
-          if (!access) throw new DriveError(DRIVE_EXPIRED_MESSAGE, true);
+          if (!access) throw new DriveError(expiredMessage(info.label), true);
+          setActivity({
+            title: `${report.title} to ${info.label}`,
+            steps: [`Creating spreadsheet "${sheetName}"`, `Saving it in ${folder}`, "Spreadsheet ready"],
+            index: 0,
+            trigger: request.trigger,
+          });
+          const created = await createSpreadsheet({
+            token: access.token,
+            title: sheetName,
+            folder,
+            columns: report.columns,
+            rows: report.rows,
+            footer: report.footer,
+          });
+          setActivity((a) => (a ? { ...a, index: 2 } : a));
+          link = created.url;
+          detail = created.moveProblem
+            ? `Spreadsheet "${sheetName}" in My Drive (it could not be moved to ${folder})`
+            : `Spreadsheet "${sheetName}" in ${created.location}`;
+        } else if (request.destination === "gdrive") {
+          const access = currentDriveAccess(ownerRef.current);
+          if (!access) throw new DriveError(expiredMessage(info.label), true);
           setActivity({
             title: `${report.title} to ${info.label}`,
             steps: [`Uploading to ${folder}`, "Saved in Google Drive"],
@@ -301,7 +336,14 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
             trigger: request.trigger,
           });
           // The BOM makes Excel read the file as UTF-8, the same as the downloaded CSV.
-          await uploadToDrive({ token: access.token, folder, filename, content: "\uFEFF" + csv, mimeType: "text/csv" });
+          const file = await uploadToDrive({
+            token: access.token,
+            folder,
+            filename,
+            content: "\uFEFF" + csv,
+            mimeType: "text/csv",
+          });
+          link = file.webViewLink ?? "";
           setActivity((a) => (a ? { ...a, index: 1 } : a));
         } else {
           setActivity({
@@ -336,6 +378,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
       fingerprint,
       detail,
       error,
+      ...(safeGoogleLink(link) ? { link: safeGoogleLink(link) } : {}),
     };
     // If the user changed while this export ran, its entry belongs to the previous user: do not show it.
     if (ownerRef.current === startedFor) {
