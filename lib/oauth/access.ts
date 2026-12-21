@@ -2,7 +2,7 @@
  * Access tokens for Microsoft (OneDrive) and Dropbox. Like the Google access, they are kept in memory only and never
  * saved, and each one belongs to the person who allowed it: another user of the same browser never gets it.
  */
-export type ProviderId = "onedrive";
+export type ProviderId = "onedrive" | "dropbox";
 
 export interface ProviderAccess {
   /** The app user this access belongs to (the Firebase user id, or "local" without Firebase). */

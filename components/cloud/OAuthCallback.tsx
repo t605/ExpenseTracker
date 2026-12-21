@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { deliverCallback } from "@/lib/oauth/popup";
 
 /**
- * The sign-in window of Microsoft (and later Dropbox) comes back here with a one-time code. This page hands the code
+ * The sign-in window of Microsoft or Dropbox comes back here with a one-time code. This page hands the code
  * to the Expense Tracker window that asked for it (see lib/oauth/popup.ts) and closes itself.
  */
 export function OAuthCallback() {

@@ -42,7 +42,7 @@ Only part of it is real, and the page says so:
 
 | Real | Simulated (demo only) |
 | --- | --- |
-| Download to your device, Google Drive upload, Google Sheets, OneDrive upload, the report numbers, SHA-256 fingerprints, share links, QR codes | Email and Dropbox: no email is sent, no service is contacted, no sign-in happens |
+| Download to your device, Google Drive upload, Google Sheets, OneDrive and Dropbox uploads, the report numbers, SHA-256 fingerprints, share links, QR codes | Email: no email is sent |
 
 Share links work without a server: the report is packed into the part of the link after `#`, which browsers
 never send over the network. This means anyone who has the link can read the report, a link cannot be recalled,
@@ -72,6 +72,15 @@ register an app in Microsoft Entra (account types: any organizational directory 
 platform "Single-page application" with the redirect addresses `https://<your site>/oauth-callback` and
 `http://localhost:3000/oauth-callback`; API permissions `Files.ReadWrite.AppFolder` and `User.Read`), then put its
 "Application (client) ID" in `NEXT_PUBLIC_MS_CLIENT_ID` (`.env.local`, and a repository variable for the deploy).
+
+**Dropbox (real, stage 4e).** Works the same way as OneDrive: Dropbox's own window, the PKCE flow with no server and
+no secret, a short-lived token kept in memory only. The Dropbox app is an "App folder" app, so files go to
+`Apps/<app name>` in your Dropbox (the folder under Connections, `Reports` by default, is created inside it) and the
+app cannot see anything else. Setup: create an app in the Dropbox App Console (Scoped access, App folder), turn on
+the permissions `files.content.write` and `account_info.read`, add the redirect addresses
+`https://<your site>/oauth-callback` and `http://localhost:3000/oauth-callback`, then put its "App key" in
+`NEXT_PUBLIC_DROPBOX_APP_KEY`. The app secret is never used. While the Dropbox app is in development mode, only the
+first 500 accounts can connect; that is plenty for personal use.
 
 ## Run it on your computer
 
