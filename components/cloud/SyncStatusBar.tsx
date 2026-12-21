@@ -1,6 +1,6 @@
 "use client";
 
-import { DESTINATIONS } from "@/lib/cloud/catalog";
+import { DESTINATION_ORDER, DESTINATIONS } from "@/lib/cloud/catalog";
 import { timeAgo } from "@/lib/cloud/util";
 import { useCloud } from "./CloudProvider";
 import { ServiceBadge, Spinner, StatusPill } from "./ui";
@@ -24,7 +24,7 @@ export function SyncStatusBar() {
           <h1 className="text-2xl font-bold tracking-tight">Export &amp; Share</h1>
           <p className="mt-1 text-sm text-accent-soft">
             Send reports to your accountant, keep copies in the cloud, share a link. Downloads, Google Drive, Google
-            Sheets, OneDrive and Dropbox are real; email is still a demo.
+            Sheets, OneDrive and Dropbox are real; email opens your own mail program.
           </p>
         </div>
         <div role="status" aria-live="polite" className="text-right">
@@ -101,7 +101,7 @@ export function SyncStatusBar() {
         <span>
           {state.history.length} export{state.history.length === 1 ? "" : "s"} in history
         </span>
-        <StatusPill tone="indigo">Partly demo</StatusPill>
+        {DESTINATION_ORDER.some((d) => !DESTINATIONS[d].real) && <StatusPill tone="indigo">Partly demo</StatusPill>}
       </div>
     </section>
   );

@@ -99,7 +99,7 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
     info.kind === "local"
       ? "Download CSV"
       : info.kind === "email"
-        ? "Send email"
+        ? "Open email"
         : info.kind === "sheets"
           ? "Create spreadsheet"
           : `Upload to ${info.label}`;
@@ -226,8 +226,8 @@ export function ExportTab({ onConnect, onGoTo, preset }: ExportTabProps) {
                     className={fieldClass}
                   />
                   <p className="mt-1 text-xs text-muted">
-                    Simulated: no email is sent. Try{" "}
-                    <code className="rounded bg-elevated px-1">bounce@fail.example</code> to see a failed delivery.
+                    Opens a ready email in your mail program and saves the CSV to your Downloads folder. Attach the file
+                    there and press Send. Expense Tracker sends nothing by itself.
                   </p>
                 </div>
                 <div>
@@ -410,9 +410,11 @@ function ResultCard({
         {ok
           ? info.kind === "local"
             ? "File saved"
-            : info.real
-              ? `Done: saved to ${info.label}`
-              : `Done: ${info.label} (simulated)`
+            : info.kind === "email"
+              ? "Email opened: attach the file and send it"
+              : info.real
+                ? `Done: saved to ${info.label}`
+                : `Done: ${info.label} (simulated)`
           : "Export failed"}
       </p>
       {ok ? (

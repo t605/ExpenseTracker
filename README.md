@@ -42,7 +42,7 @@ Only part of it is real, and the page says so:
 
 | Real | Simulated (demo only) |
 | --- | --- |
-| Download to your device, Google Drive upload, Google Sheets, OneDrive and Dropbox uploads, the report numbers, SHA-256 fingerprints, share links, QR codes | Email: no email is sent |
+| Download to your device, email through your own mail program, Google Drive upload, Google Sheets, OneDrive and Dropbox uploads, the report numbers, SHA-256 fingerprints, share links, QR codes | Nothing: since stage 4f every destination is real |
 
 Share links work without a server: the report is packed into the part of the link after `#`, which browsers
 never send over the network. This means anyone who has the link can read the report, a link cannot be recalled,
@@ -81,6 +81,13 @@ the permissions `files.content.write` and `account_info.read`, add the redirect 
 `https://<your site>/oauth-callback` and `http://localhost:3000/oauth-callback`, then put its "App key" in
 `NEXT_PUBLIC_DROPBOX_APP_KEY`. The app secret is never used. While the Dropbox app is in development mode, only the
 first 500 accounts can connect; that is plenty for personal use.
+
+**Email (real, stage 4f).** There is no server, so the app does not send email itself. "Open email" saves the CSV to
+your Downloads folder and opens a ready email in your own mail program (a `mailto:` link with the address, the
+subject and a short text). A `mailto:` link cannot carry a file, so you attach the CSV and press Send there. Because
+it needs a click, email is no longer offered for schedules; an email schedule saved earlier still works with
+"Run now", and an automatic run is recorded as failed with the reason. If nothing opens, your computer has no
+default mail program set up.
 
 ## Run it on your computer
 

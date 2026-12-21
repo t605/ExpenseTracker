@@ -107,6 +107,12 @@ Honor Code forbids sharing assignment solutions unless the instructor or assessm
   `content.dropboxapi.com/2/files/upload` with `Dropbox-API-Arg` `{path, mode:"add", autorename:true}` escaped to ASCII
   (`dropboxApiArg`). App-folder app: paths are relative to `Apps/<app name>`, so no web link is stored. Env
   `NEXT_PUBLIC_DROPBOX_APP_KEY`. Catalog: dropbox real, default folder `Reports`. Email is now the only demo.
+- **Email (stage 4f, 2026-12-12).** Michael chose the free option: no server, `mailto:`. `lib/mail.ts`
+  (`mailDraftFor`, `mailtoLink` encodes every part so nothing can add cc/bcc, body capped at 1500 chars,
+  `openMailDraft`). In `doExport` the email branch downloads the CSV, then opens the mailto link; it throws for any
+  trigger other than "manual". Email removed from `SCHEDULE_DESTINATIONS`, but old email schedules are still accepted
+  by `sanitizeCloudState` (an existing test expects that). Catalog: email real, so every destination is real now; the
+  "Partly demo" pill shows only while some destination is not real.
 - `app/page.tsx` Dashboard, `app/expenses/page.tsx` list + filters + export, `app/layout.tsx` providers.
 - `components/` UI. `ExpensesProvider` (data), `ExpenseActions` (add/edit/delete dialogs), `Toasts`.
 - `lib/firebase/` config (env), client (starts Firebase, emulators), expenses (Firestore paths and reads/writes).

@@ -18,7 +18,7 @@ export function ConnectionsTab({ onConnect }: { onConnect: (destination: Destina
       <p className="text-sm text-soft">
         Connect a service once, then send any report to it, or let a schedule do it. Google Drive and Google Sheets are
         real and use the Google account you signed in with. OneDrive and Dropbox are real and use the account you choose
-        in their own window. Email is still a demo: no email is sent.
+        in their own window. Email needs no connection: it opens your own mail program from the Export tab.
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {CONNECTABLE.map((id) => {

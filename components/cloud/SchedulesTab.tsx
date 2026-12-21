@@ -35,7 +35,7 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
 
   const [name, setName] = useState("");
   const [template, setTemplate] = useState<TemplateId>("monthly");
-  const [destination, setDestination] = useState<DestinationId>("email");
+  const [destination, setDestination] = useState<DestinationId>(SCHEDULE_DESTINATIONS[0]);
   const [recipient, setRecipient] = useState("");
   const [frequency, setFrequency] = useState<Frequency>("monthly");
   const [weekday, setWeekday] = useState(1);
@@ -258,7 +258,8 @@ export function SchedulesTab({ onConnect }: { onConnect: (destination: Destinati
         </h2>
         {state.schedules.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-soft">
-            No automatic exports yet. Create one on the left, for example a monthly summary emailed on the 1st.
+            No automatic exports yet. Create one on the left, for example a monthly summary saved to Google Drive on the
+            1st.
           </div>
         ) : (
           state.schedules.map((s) => (
