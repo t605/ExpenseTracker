@@ -23,8 +23,8 @@ export function SyncStatusBar() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Export &amp; Share</h1>
           <p className="mt-1 text-sm text-accent-soft">
-            Send reports to your accountant, keep copies in the cloud, share a link. Downloads, Google Drive and Google
-            Sheets are real; email, Dropbox and OneDrive are still demos.
+            Send reports to your accountant, keep copies in the cloud, share a link. Downloads, Google Drive, Google
+            Sheets and OneDrive are real; email and Dropbox are still demos.
           </p>
         </div>
         <div role="status" aria-live="polite" className="text-right">

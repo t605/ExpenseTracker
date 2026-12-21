@@ -24,7 +24,7 @@ import {
   MAX_HISTORY,
   MAX_SHARES,
   MAX_STORED_URL,
-  safeGoogleLink,
+  safeFileLink,
   sanitizeCloudState,
   skippedEntry,
 } from "@/lib/cloud/state";
@@ -52,6 +52,10 @@ import {
 } from "@/lib/firebase/driveAccess";
 import { DriveError, expiredMessage, uploadToDrive } from "@/lib/drive";
 import { createSpreadsheet } from "@/lib/sheets";
+import { uploadToOneDrive } from "@/lib/onedrive";
+import { accessExpiry, currentAccess, forgetAccess, saveAccess, type ProviderId } from "@/lib/oauth/access";
+import { openSignInWindow, runPkceLogin, SignInError } from "@/lib/oauth/popup";
+import { isOAuthDestination, OAUTH_PROVIDERS } from "@/lib/oauth/providers";
 
 /** What is happening right now (shown in the sync bar and in the export flow). */
 export interface Activity {
@@ -77,10 +81,13 @@ interface CloudValue {
   storageError: string | null;
   state: CloudState;
   activity: Activity | null;
-  /** Demo services connect at once. Google Drive and Sheets open Google's window: returns an error message, or null. */
+  /**
+   * Demo services connect at once. Google Drive and Sheets open Google's window, OneDrive opens Microsoft's.
+   * Returns an error message, or null.
+   */
   connect: (destination: DestinationId) => Promise<string | null>;
   /**
-   * Before a real upload: makes sure there is a fresh Google access (opens Google's window when needed).
+   * Before a real upload: makes sure there is a fresh access (opens the Google or Microsoft window when needed).
    * Call it straight from the click. Returns an error message, or null when the export can go ahead.
    */
   prepareExport: (destination: DestinationId) => Promise<string | null>;
@@ -150,8 +157,9 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
   // Never write back before a successful read (it could wipe saved data).
   useEffect(() => {
     readOk.current = false;
-    // Google Drive access belongs to the person who allowed it: drop it whenever the user changes.
+    // Google, Microsoft and Dropbox access belongs to the person who allowed it: drop it whenever the user changes.
     forgetDriveAccess();
+    forgetAccess();
     setActivity(null);
     setStorageError(null);
     setState(EMPTY_CLOUD_STATE);
@@ -226,25 +234,60 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
     [saveConnection],
   );
 
+  /**
+   * OneDrive (and later Dropbox): opens the service's own sign-in window. Must run straight from a click:
+   * the window is opened before the first await, or the browser would block it.
+   */
+  const askForOAuth = useCallback(
+    async (destination: ProviderId): Promise<string | null> => {
+      const label = DESTINATIONS[destination].label;
+      const provider = OAUTH_PROVIDERS[destination];
+      const uid = ownerRef.current;
+      if (!uid) return `${label} needs you to be signed in. Sign in at the top of the page first.`;
+      if (!provider.clientId) return provider.notSetUp;
+      const popup = openSignInWindow();
+      try {
+        const login = await runPkceLogin(popup, { authorizeUrl: provider.authorizeUrl, service: provider.service });
+        const { token, expiresIn } = await provider.token(login);
+        const account = await provider.account(token);
+        // Someone else signed in to Expense Tracker meanwhile: this access is not theirs.
+        if (ownerRef.current !== uid) return `${label} was not connected because the signed-in user changed.`;
+        saveAccess(destination, { uid, token, account, expiresAt: accessExpiry(expiresIn) });
+        saveConnection(destination, account);
+        return null;
+      } catch (e) {
+        if (popup && !popup.closed) popup.close();
+        if (e instanceof SignInError || e instanceof DriveError) return e.message;
+        return `${label} could not be connected. Please try again.`;
+      }
+    },
+    [saveConnection],
+  );
+
   const connect = useCallback(
     async (destination: DestinationId): Promise<string | null> => {
       if (isGoogle(destination)) return askForGoogle(destination);
+      if (isOAuthDestination(destination)) return askForOAuth(destination);
       saveConnection(destination, DEMO_ACCOUNT);
       return null;
     },
-    [askForGoogle, saveConnection],
+    [askForGoogle, askForOAuth, saveConnection],
   );
 
   const prepareExport = useCallback(
     async (destination: DestinationId): Promise<string | null> => {
-      if (!isGoogle(destination) || currentDriveAccess(ownerRef.current)) return null;
-      return askForGoogle(destination);
+      if (isGoogle(destination)) return currentDriveAccess(ownerRef.current) ? null : askForGoogle(destination);
+      if (isOAuthDestination(destination)) {
+        return currentAccess(destination, ownerRef.current) ? null : askForOAuth(destination);
+      }
+      return null;
     },
-    [askForGoogle],
+    [askForGoogle, askForOAuth],
   );
 
   const disconnect = useCallback((destination: DestinationId) => {
     if (isGoogle(destination)) forgetDriveAccess();
+    if (isOAuthDestination(destination)) forgetAccess(destination);
     setState((s) => ({
       ...s,
       connections: s.connections.filter((c) => c.destination !== destination),
@@ -345,6 +388,25 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
           });
           link = file.webViewLink ?? "";
           setActivity((a) => (a ? { ...a, index: 1 } : a));
+        } else if (request.destination === "onedrive") {
+          const access = currentAccess("onedrive", ownerRef.current);
+          if (!access) throw new DriveError(expiredMessage(info.label), true);
+          setActivity({
+            title: `${report.title} to ${info.label}`,
+            steps: [`Uploading to ${folder}`, "Saved in OneDrive"],
+            index: 0,
+            trigger: request.trigger,
+          });
+          const file = await uploadToOneDrive({
+            token: access.token,
+            folder,
+            filename,
+            content: "\uFEFF" + csv,
+            mimeType: "text/csv",
+          });
+          link = file.webUrl;
+          detail = `${file.location.replace(/\/+$/, "")}/${file.name}`;
+          setActivity((a) => (a ? { ...a, index: 1 } : a));
         } else {
           setActivity({
             title: `${report.title} to ${info.label}`,
@@ -359,7 +421,10 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (e) {
       status = "failed";
-      if (e instanceof DriveError && e.expired) forgetDriveAccess();
+      if (e instanceof DriveError && e.expired) {
+        if (isOAuthDestination(request.destination)) forgetAccess(request.destination);
+        else forgetDriveAccess();
+      }
       error = e instanceof Error ? e.message : "Something went wrong.";
     } finally {
       setActivity(null);
@@ -378,7 +443,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
       fingerprint,
       detail,
       error,
-      ...(safeGoogleLink(link) ? { link: safeGoogleLink(link) } : {}),
+      ...(safeFileLink(link) ? { link: safeFileLink(link) } : {}),
     };
     // If the user changed while this export ran, its entry belongs to the previous user: do not show it.
     if (ownerRef.current === startedFor) {
